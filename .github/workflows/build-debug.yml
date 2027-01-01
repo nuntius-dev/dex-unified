@@ -1,5 +1,6 @@
 name: Build Debug APK (Phase 1)
 # Manual debug verification build for the Phase 1 fork (no signing secrets).
+# Base and all module split APKs are built in the same run with the same debug key.
 
 on:
   workflow_dispatch:
@@ -50,12 +51,68 @@ jobs:
         continue-on-error: true
         run: ./gradlew --build-cache :app:lintDebug
 
-      - name: Assemble debug APK
-        run: ./gradlew --build-cache :app:assembleDebug
+      - name: Assemble debug Base and all module splits
+        run: |
+          mapfile -t modules < <(sed -n 's/^moduleIds=//p' lab-version.properties | tr ',' '\n')
+          tasks=(":app:assembleDebug")
+          for module in "${modules[@]}"; do tasks+=(":$module:assembleDebug"); done
+          ./gradlew --build-cache "${tasks[@]}"
 
-      - name: Upload debug APK
+          mkdir -p dist-debug
+          cp app/build/outputs/apk/debug/app-debug.apk dist-debug/DexAdvanced-base.apk
+          for module in "${modules[@]}"; do
+            cp "$module/build/outputs/apk/debug/$module-debug.apk" "dist-debug/DexAdvanced-$module.apk"
+          done
+
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          code="$(sed -n 's/^hostVersionCode=//p' lab-version.properties)"
+          version="$(sed -n 's/^hostVersionName=//p' lab-version.properties)"
+          signer=""
+          for id in base "${modules[@]}"; do
+            apk="dist-debug/DexAdvanced-$id.apk"
+            badging="$("$tools/aapt2" dump badging "$apk")"
+            grep -F "package: name='com.nuntius.dexunified' versionCode='$code' versionName='$version'" <<< "$badging"
+            if [ "$id" = base ]; then
+              if grep -q "^package:.* split=" <<< "$badging"; then
+                echo "Base APK is a split" >&2
+                exit 1
+              fi
+              grep -q "launchable-activity:" <<< "$badging"
+            else
+              grep -F "split='$id'" <<< "$badging"
+              if grep -q "launchable-activity:" <<< "$badging"; then
+                echo "Split $id declares a launcher activity" >&2
+                exit 1
+              fi
+            fi
+            cert="$("$tools/apksigner" verify --print-certs "$apk" \
+              | sed -n 's/^Signer #1 certificate SHA-256 digest: \([0-9a-f]\{64\}\)$/\1/p')"
+            if [ -z "$cert" ]; then
+              echo "Missing signer: $apk" >&2
+              exit 1
+            fi
+            if [ -n "$signer" ] && [ "$cert" != "$signer" ]; then
+              echo "Signer mismatch: $apk" >&2
+              exit 1
+            fi
+            signer="$cert"
+          done
+
+          python3 scripts/lab-catalog.py generate dist-debug local "$signer" local
+          (cd dist-debug && sha256sum DexAdvanced-*.apk > SHA256SUMS.txt)
+          cat > dist-debug/BUILD-INFO.txt <<EOF
+          Version: $version (versionCode $code)
+          Signing: shared Android debug key (single CI run)
+          Signer SHA-256: $signer
+          Built from: $GITHUB_SHA
+          Modules: ${modules[*]}
+          Install base and selected splits together: adb install-multiple DexAdvanced-base.apk DexAdvanced-<module>.apk ...
+          Local catalog: catalog.json (offline, no OTA endpoint configured)
+          EOF
+
+      - name: Upload debug Base and split APKs
         uses: actions/upload-artifact@v4
         with:
-          name: dexunified-phase1-debug
-          path: app/build/outputs/apk/debug/*.apk
+          name: dexunified-debug-apks
+          path: dist-debug/*
           if-no-files-found: error
