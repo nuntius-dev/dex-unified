@@ -44,18 +44,18 @@ public class CoreServicesTest {
         ResourceManager resources = new ResourceManager(change::isPreparingFor);
         assertTrue(change.begin());
         assertNull(resources.acquire("displaycontrol", Set.of(ResourceCatalog.DISPLAY_EXTERNAL_MODE)));
-        change.prepareForOwners(Set.of("spen"), List.of(() -> {
+        change.prepareForOwners(Set.of("testmodule"), List.of(() -> {
             assertTrue(change.isPreparing());
-            assertTrue(change.isPreparingFor("spen"));
+            assertTrue(change.isPreparingFor("testmodule"));
             assertFalse(change.isPreparingFor("phonemirror"));
-            assertNotNull(resources.acquire("spen", Set.of(ResourceCatalog.INPUT_VIRTUAL_MOUSE)));
+            assertNotNull(resources.acquire("testmodule", Set.of(ResourceCatalog.INPUT_VIRTUAL_MOUSE)));
             assertNull(resources.acquire("phonemirror", Set.of(ResourceCatalog.OVERLAY_WINDOW)));
         }));
-        assertTrue(change.isPreparingFor("spen"));
+        assertTrue(change.isPreparingFor("testmodule"));
         assertEquals("displaycontrol", resources.ownerOf(ResourceCatalog.DISPLAY_EXTERNAL_MODE));
         change.end();
-        assertFalse(change.isPreparingFor("spen"));
-        assertNull(resources.acquire("spen", Set.of(ResourceCatalog.INPUT_VIRTUAL_MOUSE)));
+        assertFalse(change.isPreparingFor("testmodule"));
+        assertNull(resources.acquire("testmodule", Set.of(ResourceCatalog.INPUT_VIRTUAL_MOUSE)));
     }
 
     @Test public void resourceConflictsAndPartialRelease() {

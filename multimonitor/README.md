@@ -27,7 +27,6 @@ Display tuning remains in the existing module with its own RecoveryJournal. Mult
 5. Show a different app on each monitor and compare Display IDs, layer stacks and separate task records in `dumpsys activity activities` and `dumpsys window displays`. Distinct Display IDs or stacks alone are insufficient proof of independent desktop composition.
 6. Unplug only the wired monitor and observe wireless. Reconnect wired, then disconnect wireless and observe wired.
 7. Lock and unlock the phone and check both sessions.
-8. Verify actual wired refresh rate, DPI, pointer/keyboard routing, S Pen, charging automation, PhoneMirror and DeX Web individually before and after topology changes.
 
 App launch on a selected display, moving tasks, and dual-display tuning require separate device validation. `ActivityOptions.setLaunchDisplayId()` requests a target display subject to Android placement policy. ActivityTaskManager and WindowContainerTransaction are privileged paths with independent permission and task-ownership checks.
 

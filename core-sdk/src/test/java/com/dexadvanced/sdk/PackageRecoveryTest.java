@@ -14,7 +14,7 @@ public class PackageRecoveryTest {
             }
             public String recover(Object context) { throw new AssertionError("Unexpected recovery"); }
         });
-        registry.prepareForOwners(null, java.util.Set.of("spen"));
+        registry.prepareForOwners(null, java.util.Set.of("testmodule"));
     }
 
     @Test public void requiresVerifiedCleanupBeforeThePackageChanges() {

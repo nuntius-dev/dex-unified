@@ -154,7 +154,6 @@ object DiagnosticLog {
 
     @JvmStatic fun ownerOf(name: String): String = when {
         name.startsWith("com.nhb.sda.") || name.contains(".displaycontrol.") -> "displaycontrol"
-        name.startsWith("vn.spenairmouse.") -> "spen"
         name.startsWith("dev.dexweb.") || name.contains(".dexweb.") -> "dexweb"
         name.contains(".multimonitor.") -> "multimonitor"
         name.contains(".bypass.") || name.startsWith("com.chargingdisplay.") -> "bypass"

@@ -21,7 +21,6 @@ public final class ResourceCatalog {
     public static final String INPUT_INJECTION_PHONE = "input.injection.phone";
     public static final String OVERLAY_WINDOW = "overlay.window";
     public static final String POWER_BATTERY_PROTECTION = "power.battery.protection";
-    public static final String BLUETOOTH_SPEN = "bluetooth.spen";
     public static final String CAMERA_PREVIEW = "camera.preview";
 
     public static final String MOCK_DISPLAY = "mock.display";
