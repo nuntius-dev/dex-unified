@@ -16,7 +16,6 @@ Copyright © 2026 Hữu Biên (bjendaik).
 
 The original DexAdvanced source code for which the project copyright holder has the necessary rights is licensed under the [GNU General Public License, version 3 only (GPL-3.0-only)](LICENSE), unless a file or component states otherwise. Third-party code, SDKs, libraries, and their notices remain subject to their respective terms; see [Third-party licensing notes](THIRD_PARTY_NOTICES.md).
 
-The Samsung S Pen Remote SDK is not licensed under GPL-3.0 by this project. The source-code license does not assert that any APK containing that SDK is cleared for redistribution or satisfies GPL distribution obligations. See the third-party notes before distributing such builds.
 
 ---
 
@@ -33,7 +32,6 @@ The Samsung S Pen Remote SDK is not licensed under GPL-3.0 by this project. The 
 | **Multi Monitor** (`:multimonitor`) | Samsung Wireless DeX, a compatible **Miracast receiver**, and Shizuku | Samsung firmware determines whether wired and wireless DeX can run together. Pointer movement between screens uses the display topology exposed by Android. |
 | **Phone Mirroring** (`:phonemirror`) | Android 12+, active **Samsung DeX** session (wired, wireless, or DeX Web) | Mirrors and controls your phone in an in-app panel or resizable floating window. Supports mouse scrolling and screen rotation, and can keep the physical phone screen off during DeX while waking for biometric prompts (`BiometricPrompt`). Floating mode needs the "Display over other apps" permission. |
 | **DeX Web** (`:dexweb`) | **Android 14 (API 34) or later** | **Internal Wireless DeX** mode requires a Samsung device with Wireless DeX (`SemWifiDisplayConfig`). It streams H.264 to Chrome over LAN. |
-| **S Pen Air Mouse** (`:spen`) | Android 12+, Samsung device with `com.sec.feature.spen_usp` and an **Air Actions (BLE) S Pen** | The **S Pen** menu appears only on devices reporting Samsung's S Pen feature flag (hidden automatically on non-S Pen devices). Requires an APK built with the two Samsung S Pen Remote SDK JARs, **Air actions** enabled in One UI, plus **Nearby devices** and **Notifications** permissions. |
 | **Battery Protection** (`:bypass`) | Android 12+, Samsung One UI with **Maximum battery protection** settings | Reads/writes Samsung's Battery protection settings (`protect_battery`, `battery_protection_threshold`, `battery_protection_recharge_level`) from **20% to 100%** (1% steps). **Live Updates** notifications require Android 16 (API 36) or later. Custom charge thresholds do not apply on non-Samsung devices without these One UI settings. Battery level, charge/discharge power, voltage, cycle count, temperature and state of health (SOH) depend on device-reported telemetry. |
 | **Camera Viewer** (`:camera`) | Android 12+, camera permission; compatible USB/HDMI capture hardware for external video | Preview built-in cameras, USB UVC webcams or HDMI capture cards in-app or in a floating window. External camera compatibility depends on hardware and firmware; floating mode requires overlay permission. |
 | **DeX Live Wallpaper** (`:dexwallpaper`) | Android 12+, supported Samsung DeX firmware, Shizuku | Set a separate video live wallpaper for DeX using the Samsung-native wallpaper slot; phone wallpaper remains unchanged. |
@@ -54,7 +52,6 @@ You **do not need root** to use DeX Advanced. Instead, privileged system actions
 - **Display Control:** Calls `SurfaceFlinger`, `IDisplayManager`, `IMultiTaskingBinder`, Qualcomm `IDisplayConfig`, and automatically restores phone/external settings on disconnect.
 - **Phone Mirroring:** Mirrors `Display.DEFAULT_DISPLAY`, keeps the phone screen off while DeX is active, and injects touch/mouse/keyboard events (`InputManager.injectInputEvent`) to the phone.
 - **DeX Web:** Starts Wireless DeX / Virtual Display sessions and forwards mouse and keyboard input from Chrome to the target `Display ID`.
-- **S Pen Air Mouse:** Creates a virtual UHID / `uinput` mouse under shell `UID 2000` (`ShellMouse`).
 - **Battery Protection:** Safely reads and updates Samsung Battery protection settings with a recovery journal that restores original values when unplugging or stopping.
 - **Multi Monitor, DeX Live Wallpaper, Cursor Effects and Workspace Manager:** Use shell-level display, wallpaper, pointer and window-management capabilities as needed.
 
@@ -104,7 +101,6 @@ If something fails, open **Settings → Report a bug**. Analyze the device, sele
 
 Based on test logs and documentation in this repository:
 
-- **Samsung Galaxy S24 Ultra (`SM-S928B`):** Primary real-device test hardware for **Display Control**, **Multi Monitor** with a wired display and Miracast receiver on Android 17, **Phone Mirroring**, **S Pen Air Mouse**, **Battery Protection**, **DeX Web**, and **Workspace Manager**. The owner has also approved the Camera Viewer interface; external camera models are not universally verified.
 - **Variant reference:** Qualcomm `IDisplayConfig` AIDL handling also references research documented for the **Galaxy S24 Ultra (`SM-S928U`)**.
 - **Other Samsung Galaxy / Android devices:** No direct on-device test results are recorded in this repository yet. Other Galaxy devices (One UI 5.1+ / Android 12+) may work partially depending on firmware, SoC, and permissions granted to `UID 2000`.
 
@@ -122,10 +118,8 @@ Base `0.4.37` (`122`) uses Core `1.4.1` (API `2`). **Settings → Software updat
 3. **Publish a compatible module** with `modular-build.yml`, `mode=module-only` (or `add-module` for a new split), the correct `moduleId`, `targetBaseBuildId` and `publishModule=true`. Use `publishModule=false` only when explicitly required for review or a justified preflight. The publisher routes Stable to `index.json` and approved DEV builds to `dev-index.json`. Base, Core, unrelated modules and `latest.json` stay unchanged. Verify the index, APK URL and SHA-256; an Actions artifact alone is not an OTA release.
 4. **Publish Stable from verified source on `main`.** For a Base release, use `publish-apk.yml` with the accepted `build_id` to promote `latest.json` and attach the Base APK to GitHub Releases. Confirm the correct version, artifact and OTA catalog. For both Base and module releases, synchronize the approved Stable code, retain all Stable tags, and safely clean only the corresponding completed DEV branches and tags after successful publication, as specified in [AGENTS.md](AGENTS.md). Preserve Releases, APKs and OTA indexes.
 
-Run the one-time setup below using the GitHub CLI (signed in with permission to manage repository Actions secrets). Use the same keystore that signed earlier DeX Advanced releases so updates can install over existing builds, and point the last argument to the folder containing the two Samsung S Pen SDK JARs:
 
 ```bash
-bash scripts/configure-github-release.sh bjendaik/DexAdvanced /path/to/signing.keystore /path/to/spen/libs
 ```
 
 ---
@@ -143,7 +137,6 @@ The latest Stable versions for Base `0.4.37` are listed below, combining the imm
 | Phone Mirroring | [`phonemirror/`](phonemirror/) | `1.1.0` | Interactive phone mirroring with a resizable floating view, rotation and screen-off control. |
 | Multi Monitor | [`multimonitor/`](multimonitor/) | `1.2.1` | Discover and arrange external displays, with saved pointer layout. |
 | DeX Web | [`dexweb/`](dexweb/) | `1.0.4` | Stream DeX to a local-network browser and control it with mouse and keyboard. |
-| S Pen Air Mouse | [`spen/`](spen/) | `1.0.3` | Use a supported BLE S Pen as a customizable pointer. |
 | Camera Viewer | [`camera/`](camera/) | `0.2.0` | Built-in camera and compatible USB/UVC or HDMI capture preview with floating window. |
 | DeX Live Wallpaper | [`dexwallpaper/`](dexwallpaper/) | `0.2.3` | Separate DeX video wallpaper without changing the phone wallpaper. |
 | Cursor Effects | [`cursorfx/`](cursorfx/) | `0.1.2` | Cursor themes, sizes and motion effects. |
@@ -158,31 +151,23 @@ For work on modules or OTA, read [AGENTS.md](AGENTS.md) and the [module OTA guid
 ### Key Module Details
 
 - **Display Control (`:displaycontrol`):** Identifies displays by Display ID and hardware ID; supports Samsung High Refresh, Android display modes, or Qualcomm `IDisplayConfig` depending on firmware, with SurfaceFlinger pacing and automatic rollback on wired disconnect or after the 15-second confirmation timeout. Includes `TelemetryWidget`, `FloatingWidgetService`, and `BootReceiver`.
-- **S Pen Air Mouse (`:spen`):** Supports ×1–×4 sensitivity (100%–400%), quick press for left-click, 500 ms hold-still + release for right-click, hold + move for drag, scroll, Back/Next gestures, center/90° calibration, auto-reconnect, and auto-start on pen removal via `MouseSessionService` and `ShellMouse` (UHID/`uinput` under `UID 2000`).
 - **Battery Protection (`:bypass`):** Sets charge limits from 20% to 100% manually or automatically when a wired external display is connected (when DeX Advanced is open and Shizuku is ready), logs changes before applying, and restores prior Samsung settings when unplugging or stopping via **Restore charging settings**.
 - **App shell (`:app`, `:core-shizuku`, `:core-notifications`):** Compose Material 3 UI with responsive bottom/left navigation (switches at `840dp`), side-by-side panels on **Display** (`≥ 560dp` content width), Light/Dark/System themes, Vietnamese & English UI, JSON settings backup/restore, and shared Shizuku state.
 
 ---
 
-## Preparing the Samsung S Pen SDK (Local Builds)
 
-The Kotlin integration code is included in public checkouts ([SpenSource.kt](spen/src/main/java/vn/spenairmouse/dex/SpenSource.kt) · [MouseSessionService.kt](spen/src/main/java/vn/spenairmouse/dex/MouseSessionService.kt) · [Samsung S Pen Remote SDK Docs](https://developer.samsung.com/galaxy-spen-remote/s-pen-remote-sdk.html)).
 
-To build with S Pen hardware support, download **S Pen Remote SDK 1.0.1** from [Samsung Developer](https://developer.samsung.com/galaxy-spen-remote/download.html), extract both JARs, and set `LAB_SPEN_SDK_DIR`:
 
 ```bash
-unzip -j /path/to/S-Pen-Remote-SDK-2-JAR.zip '*sdk-v1.0.0.jar' '*spenremote-v1.0.1.jar' -d /path/to/spen-sdk
-export LAB_SPEN_SDK_DIR=/path/to/spen-sdk
 ```
 
-Gradle expects `sdk-v1.0.0.jar` and `spenremote-v1.0.1.jar` in that directory (supplied via the `SPEN_SDK_BASE64` secret in GitHub Actions). Redistribution is subject to [Samsung Developer License Terms](https://developer.samsung.com/end-user-license?location=global&version=1).
 
 ---
 
 ## Building & Testing Locally
 
 1. Install **JDK 17**, **Android SDK Platforms 35 & 36**, **Build Tools 35.0.0**, and **NDK 27.2.12479018**. Set `ANDROID_HOME` or `sdk.dir` in `local.properties`.
-2. Set `LAB_SPEN_SDK_DIR` when testing S Pen (see [Preparing the Samsung S Pen SDK](#preparing-the-samsung-s-pen-sdk-local-builds)).
 3. Run the relevant tests and lint. Use the modular workflow to stage signed APKs for acceptance on Samsung hardware:
 
 ```bash
@@ -196,7 +181,6 @@ Gradle expects `sdk-v1.0.0.jar` and `spenremote-v1.0.1.jar` in that directory (s
 1. Record the One UI and Android versions; test phone mode, wired DeX, and wireless DeX, resizing the window across the `840dp` sidebar threshold.
 2. On wired DeX, select the external display by Display ID, toggle Samsung High Refresh, change modes, and compare against **Qualcomm signal** and the monitor OSD; test **Keep changes**, **Cancel**, the 15-second timeout, and wired disconnect rollback.
 3. Reconnect the same monitor while **Display** is open to verify saved profile auto-apply and **DeX Auto Hz** launcher widget navigation.
-4. Test **S Pen Air Mouse** across navigation, minimize/restore, Shizuku reconnect, pointer buttons, sensitivity, and auto-start on pen removal (and verify the S Pen tab stays hidden on non-S Pen devices).
 5. Export settings to JSON, change preferences, and re-import to verify full state restoration.
 6. On the primary Android user, test **Battery protection** limits (20%, 40%, an odd percentage, and 100%) across USB plug/unplug and monitor-only disconnect while a dock still supplies power.
 7. With wired DeX active, search for and connect a Miracast receiver from **Multi Monitor**. Check pointer movement, rearrange the screens, then verify that reconnecting restores the saved layout.

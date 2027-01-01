@@ -80,8 +80,4 @@ Optimize Codex and other AI agents' usage for this project:
 - Commit/push README changes to `main` in a separate documentation commit when needed; do not move the Stable tag to the documentation commit. Read back README and GitHub About to verify the actual synchronized content. Report each item's status, documentation commit SHA if applicable and repository link. If permission/tools to update About are missing or a blocker exists, clearly report what remains incomplete; do not claim synchronization without verification.
 - Do not build/re-release APKs, upgrade Base/Core, or change module source, Releases, Stable tags or OTA catalogs merely to synchronize README/About. Preserve the DEV, Stable release, DEV branch and DEV tag cleanup policies above.
 
-## S Pen SDK
 
-- S Pen integration code is located in `spen/src/main/java/vn/spenairmouse/dex/`. Start with `SpenSource.kt` for the Samsung SDK connection and `MouseSessionService.kt` for event handling.
-- The two Samsung JARs are external libraries. Kotlin source can be read and edited in a public checkout without these JARs. S Pen builds must point `LAB_SPEN_SDK_DIR` or `-PlabSpenSdkDir` at the folder containing both real JARs.
-- GitHub Actions loads the SDK from the `SPEN_SDK_BASE64` secret. When working with a checkout where the SDK ZIP is provided, follow **Preparing the Samsung S Pen SDK** in README to place both JARs in the Gradle SDK directory.
