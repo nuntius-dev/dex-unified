@@ -1,4 +1,5 @@
 name: Build Debug APK (Phase 1)
+# Manual debug verification build for the Phase 1 fork (no signing secrets).
 
 on:
   workflow_dispatch:
