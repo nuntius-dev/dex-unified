@@ -1,5 +1,5 @@
-<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
-    <string name="dex_activity_title">DeX Advanced</string>
-    <string name="dex_activity_channel">DeX Advanced activity</string>
-    <string name="dex_activity_background">Background service is running</string>
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dex_activity_channel">Actividad de DeX Advanced</string>
+    <string name="app_started_channel">DeX Advanced iniciado</string>
 </resources>

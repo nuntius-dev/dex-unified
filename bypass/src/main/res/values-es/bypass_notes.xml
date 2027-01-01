@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
-    <string name="charge_hardware_bypass_note" formatted="false">Note: This uses Samsung Maximum Battery Protection (20–100% charge threshold), not true hardware power bypass unless independently verified on the device.</string>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="es">
+    <string name="charge_hardware_bypass_note" formatted="false">Nota: Esto usa la Protección máxima de batería de Samsung (límite de carga del 20–100%), no un bypass de energía por hardware real a menos que se verifique de forma independiente en el dispositivo.</string>
 </resources>
