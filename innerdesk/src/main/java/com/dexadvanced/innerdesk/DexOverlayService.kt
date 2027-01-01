@@ -1,0 +1,473 @@
+/*
+ * Copyright (C) 2026 Alexandru and the InnerDesk contributors.
+ * Adapted for DeX Unified: MVP AccessibilityService overlay showing the
+ * virtual desktop mirror and its side controls. No fold/tabletop or DPI
+ * sliders (deferred to a later phase).
+ * Licensed under AGPL-3.0-or-later; see innerdesk/LICENSE-AGPL-3.0.
+ */
+package com.dexadvanced.innerdesk
+
+import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.AccessibilityServiceInfo
+import android.content.Intent
+import android.database.ContentObserver
+import android.graphics.Color
+import android.graphics.PixelFormat
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.hardware.display.DisplayManager
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import android.util.Log
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.SurfaceHolder
+import android.view.SurfaceView
+import android.view.View
+import android.view.WindowManager
+import android.view.accessibility.AccessibilityEvent
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+class DexOverlayService : AccessibilityService() {
+    private var overlayView: FrameLayout? = null
+    private var overlayParams: WindowManager.LayoutParams? = null
+    private var surfaceView: SurfaceView? = null
+    private var arrowView: TextView? = null
+    private var menuView: View? = null
+    private var loadingLabel: TextView? = null
+    private var scope: CoroutineScope? = null
+    private var activeDisplayId = -1
+    private var lastAppliedSpec: String? = null
+    private var menuOpen = false
+    private var applyingSpec = false
+    private var parkingOverlay = false
+    private var watchingOverlay = false
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    private val keepOverlayRunnable = object : Runnable {
+        override fun run() {
+            if (!InnerDeskSession.dexRunning) return
+            restoreOverlayIfStolen()
+            mainHandler.postDelayed(this, 1_500)
+        }
+    }
+
+    private val overlaySettingObserver = object : ContentObserver(mainHandler) {
+        override fun onChange(selfChange: Boolean) {
+            if (InnerDeskSession.dexRunning && overlayView != null && !applyingSpec) {
+                restoreOverlayIfStolen()
+            }
+        }
+    }
+
+    private val displayListener = object : DisplayManager.DisplayListener {
+        override fun onDisplayAdded(displayId: Int) {
+            if (InnerDeskSession.dexRunning && overlayView != null) {
+                mainHandler.post { rebindMirror() }
+            }
+        }
+        override fun onDisplayRemoved(displayId: Int) {
+            if (displayId == activeDisplayId && InnerDeskSession.dexRunning) {
+                mainHandler.post { restoreOverlayIfStolen() }
+            }
+        }
+        override fun onDisplayChanged(displayId: Int) = Unit
+    }
+
+    override fun onServiceConnected() {
+        super.onServiceConnected()
+        instance = this
+        serviceInfo = AccessibilityServiceInfo().apply {
+            eventTypes = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
+            feedbackType = AccessibilityServiceInfo.FEEDBACK_GENERIC
+            notificationTimeout = 100
+        }
+        OverlayMirror.onDisconnected = { InnerDeskSession.handleMirrorDisconnected() }
+        Log.d(TAG, "onServiceConnected")
+    }
+
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        if (event == null || !InnerDeskSession.dexRunning || overlayView == null) return
+        if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
+        val cls = event.className?.toString().orEmpty()
+        val pkg = event.packageName?.toString().orEmpty()
+        val recents = cls.contains("RecentsActivity", ignoreCase = true) ||
+            cls.contains("RecentsView", ignoreCase = true) ||
+            (pkg == "com.sec.android.app.launcher" && cls.contains("Recents", ignoreCase = true))
+        if (recents) {
+            hideOverlay()
+            return
+        }
+        val flexPanel = cls.contains("FlexPanelActivity", ignoreCase = true)
+        val touchpad = cls.contains("TouchpadActivity", ignoreCase = true) ||
+            cls.contains("dextouchpad", ignoreCase = true)
+        if (flexPanel || touchpad) {
+            scope?.launch(Dispatchers.IO) {
+                try { InnerDeskSupport.clearSession() } catch (_: Exception) {}
+            }
+            scope?.launch {
+                delay(300)
+                lastAppliedSpec?.let { applyOverlaySpec(it) }
+            }
+        }
+    }
+
+    override fun onInterrupt() = Unit
+
+    override fun onDestroy() {
+        unwatchOverlayDisplay()
+        fullCleanup()
+        OverlayMirror.onDisconnected = null
+        instance = null
+        super.onDestroy()
+    }
+
+    fun showFullscreenMirror(displayId: Int, spec: String) {
+        if (overlayView != null) {
+            attachDisplay(displayId, spec)
+            return
+        }
+        activeDisplayId = displayId
+        lastAppliedSpec = spec
+        menuOpen = false
+        scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
+
+        val screen = OverlayCanvas.screen(this)
+        val wm = getSystemService(WINDOW_SERVICE) as WindowManager
+        val params = WindowManager.LayoutParams(
+            screen.width,
+            screen.height,
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            overlayFlags(),
+            PixelFormat.OPAQUE,
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            x = 0
+            y = 0
+        }
+
+        val container = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
+        val sv = SurfaceView(this)
+        container.addView(sv, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT,
+        ))
+
+        val label = TextView(this).apply {
+            text = getString(R.string.innerdesk_status_starting)
+            setTextColor(Color.WHITE)
+            textSize = 18f
+            gravity = Gravity.CENTER
+            setBackgroundColor(Color.BLACK)
+        }
+        container.addView(label, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT,
+        ).apply { gravity = Gravity.CENTER })
+        loadingLabel = label
+
+        val arrow = buildArrow()
+        val menu = buildMenu()
+        container.addView(arrow, FrameLayout.LayoutParams(dp(28), dp(64)).apply {
+            gravity = Gravity.CENTER_VERTICAL or Gravity.END
+        })
+        container.addView(menu, FrameLayout.LayoutParams(
+            dp(188),
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+        ).apply {
+            gravity = Gravity.CENTER_VERTICAL or Gravity.END
+            marginEnd = dp(36)
+        })
+        arrowView = arrow
+        menuView = menu
+
+        sv.holder.addCallback(object : SurfaceHolder.Callback {
+            override fun surfaceCreated(holder: SurfaceHolder) {
+                if (activeDisplayId >= 0) startMirror(activeDisplayId, sv)
+                loadingLabel?.visibility = View.GONE
+            }
+            override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
+                if (activeDisplayId >= 0 && width > 0 && height > 0) startMirror(activeDisplayId, sv)
+            }
+            override fun surfaceDestroyed(holder: SurfaceHolder) {
+                if (!applyingSpec && !parkingOverlay) OverlayMirror.stop()
+            }
+        })
+        sv.setOnTouchListener { v, ev -> OverlayTouch.handle(v, ev, activeDisplayId) }
+
+        wm.addView(container, params)
+        overlayView = container
+        overlayParams = params
+        surfaceView = sv
+        watchOverlayDisplay()
+        Log.d(TAG, "showFullscreenMirror d=$displayId")
+    }
+
+    fun attachDisplay(displayId: Int, spec: String) {
+        if (displayId < 0) return
+        activeDisplayId = displayId
+        lastAppliedSpec = spec
+        watchOverlayDisplay()
+        surfaceView?.let { startMirror(displayId, it) }
+        loadingLabel?.visibility = View.GONE
+    }
+
+    private fun buildArrow(): TextView = TextView(this).apply {
+        text = "‹"
+        setTextColor(Color.WHITE)
+        textSize = 22f
+        gravity = Gravity.CENTER
+        typeface = Typeface.DEFAULT_BOLD
+        background = GradientDrawable().apply {
+            cornerRadii = floatArrayOf(
+                dp(12).toFloat(), dp(12).toFloat(), 0f, 0f, 0f, 0f,
+                dp(12).toFloat(), dp(12).toFloat(),
+            )
+            setColor(Color.argb(170, 20, 20, 20))
+        }
+        setOnClickListener { toggleMenu() }
+    }
+
+    private fun buildMenu(): LinearLayout = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        visibility = View.GONE
+        background = GradientDrawable().apply {
+            cornerRadius = dp(14).toFloat()
+            setColor(Color.argb(210, 18, 18, 18))
+        }
+        setPadding(dp(10), dp(10), dp(10), dp(10))
+        addView(menuButton(getString(R.string.innerdesk_overlay_trackpad)) { openTrackpad() })
+        addView(menuButton(getString(R.string.innerdesk_overlay_close)) {
+            hideMenu()
+            InnerDeskSession.stop(this@DexOverlayService)
+        })
+    }
+
+    private fun menuButton(label: String, onClick: () -> Unit): TextView = TextView(this).apply {
+        text = label
+        setTextColor(Color.WHITE)
+        textSize = 15f
+        gravity = Gravity.CENTER
+        setPadding(dp(12), dp(12), dp(12), dp(12))
+        background = GradientDrawable().apply {
+            cornerRadius = dp(10).toFloat()
+            setColor(Color.argb(40, 255, 255, 255))
+        }
+        val lp = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+        ).apply { bottomMargin = dp(8) }
+        layoutParams = lp
+        setOnClickListener { onClick() }
+    }
+
+    private fun toggleMenu() {
+        menuOpen = !menuOpen
+        menuView?.visibility = if (menuOpen) View.VISIBLE else View.GONE
+        arrowView?.text = if (menuOpen) "›" else "‹"
+    }
+
+    private fun hideMenu() {
+        menuOpen = false
+        menuView?.visibility = View.GONE
+        arrowView?.text = "‹"
+    }
+
+    /** Parks the overlay window so the in-app trackpad panel is reachable. */
+    private fun openTrackpad() {
+        hideMenu()
+        parkOverlay()
+        val launch = packageManager.getLaunchIntentForPackage(packageName) ?: return
+        launch.putExtra(InnerDeskSession.OPEN_TRACKPAD, true)
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        startActivity(launch)
+    }
+
+    fun resumeOverlay() {
+        if (overlayView != null) return
+        val id = activeDisplayId.takeIf { it >= 0 } ?: return
+        val spec = lastAppliedSpec ?: OverlayCanvas.plan(this).spec
+        showFullscreenMirror(id, spec)
+    }
+
+    private fun parkOverlay() {
+        parkingOverlay = true
+        try {
+            overlayView?.let { (getSystemService(WINDOW_SERVICE) as WindowManager).removeView(it) }
+        } catch (_: Exception) {}
+        overlayView = null
+        overlayParams = null
+        surfaceView = null
+        arrowView = null
+        menuView = null
+        loadingLabel = null
+        parkingOverlay = false
+    }
+
+    private fun overlayFlags(): Int =
+        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+            WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+            WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or
+            WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
+
+    private fun startMirror(displayId: Int, sv: SurfaceView) {
+        if (displayId < 0) return
+        val result = OverlayMirror.start(this, displayId, sv, InnerDeskSession.overlayDpi)
+        Log.d(TAG, "startMirror d=$displayId: $result")
+        if (result.contains("waiting") || result.contains("svc null")) {
+            scope?.launch {
+                repeat(10) {
+                    delay(400)
+                    if (OverlayMirror.pingAlive()) {
+                        OverlayMirror.start(this@DexOverlayService, displayId, sv, InnerDeskSession.overlayDpi)
+                        return@launch
+                    }
+                }
+            }
+        }
+    }
+
+    private fun rebindMirror() {
+        val sv = surfaceView ?: return
+        if (activeDisplayId >= 0) startMirror(activeDisplayId, sv)
+    }
+
+    private fun watchOverlayDisplay() {
+        if (!watchingOverlay) {
+            watchingOverlay = true
+            try {
+                contentResolver.registerContentObserver(
+                    Settings.Global.getUriFor("overlay_display_devices"),
+                    false,
+                    overlaySettingObserver,
+                )
+            } catch (_: Exception) {}
+            try {
+                getSystemService(DisplayManager::class.java)
+                    .registerDisplayListener(displayListener, mainHandler)
+            } catch (_: Exception) {}
+        }
+        mainHandler.removeCallbacks(keepOverlayRunnable)
+        mainHandler.post(keepOverlayRunnable)
+    }
+
+    private fun unwatchOverlayDisplay() {
+        watchingOverlay = false
+        mainHandler.removeCallbacks(keepOverlayRunnable)
+        try { contentResolver.unregisterContentObserver(overlaySettingObserver) } catch (_: Exception) {}
+        try {
+            getSystemService(DisplayManager::class.java).unregisterDisplayListener(displayListener)
+        } catch (_: Exception) {}
+    }
+
+    private fun restoreOverlayIfStolen() {
+        if (!InnerDeskSession.dexRunning || applyingSpec) return
+        val want = lastAppliedSpec ?: return
+        val current = try {
+            Settings.Global.getString(contentResolver, "overlay_display_devices")
+        } catch (_: Exception) {
+            null
+        }
+        if (current == want) return
+        applyOverlaySpec(want)
+    }
+
+    private fun applyOverlaySpec(spec: String) {
+        val jobScope = scope ?: CoroutineScope(Dispatchers.Main + SupervisorJob()).also { scope = it }
+        if (applyingSpec) return
+        applyingSpec = true
+        lastAppliedSpec = spec
+        jobScope.launch {
+            try {
+                val kind = InnerDeskSupport.detectSupport(this@DexOverlayService).kind ?: return@launch
+                withContext(Dispatchers.IO) { InnerDeskSupport.startAsExternalMonitor(spec, kind) }
+                var id: Int? = null
+                repeat(20) {
+                    id = InnerDeskSupport.overlayDisplayId(this@DexOverlayService)
+                    if (id != null) return@repeat
+                    delay(150)
+                }
+                id?.let { attachDisplay(it, spec) }
+            } catch (_: Exception) {
+                // Keep the current overlay; the next watchdog pass retries.
+            } finally {
+                applyingSpec = false
+            }
+        }
+    }
+
+    fun hideOverlay() {
+        unwatchOverlayDisplay()
+        hideMenu()
+        mainHandler.removeCallbacks(keepOverlayRunnable)
+        lastAppliedSpec = null
+        applyingSpec = false
+        scope?.cancel()
+        scope = null
+        OverlayMirror.stop()
+        try {
+            overlayView?.let { (getSystemService(WINDOW_SERVICE) as WindowManager).removeView(it) }
+        } catch (_: Exception) {}
+        overlayView = null
+        overlayParams = null
+        surfaceView = null
+        arrowView = null
+        menuView = null
+        loadingLabel = null
+    }
+
+    private fun fullCleanup() {
+        hideOverlay()
+        InnerDeskSession.stop(this)
+    }
+
+    private fun dp(value: Int): Int =
+        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value.toFloat(), resources.displayMetrics).toInt()
+
+    companion object {
+        private const val TAG = "InnerDeskOverlay"
+
+        @Volatile
+        var instance: DexOverlayService? = null
+            private set
+
+        fun isRunning(): Boolean = instance != null
+
+        fun hasOverlay(): Boolean = instance?.overlayView != null
+
+        fun activeDisplay(): Int? = instance?.activeDisplayId?.takeIf { it >= 0 }
+
+        fun show(displayId: Int, spec: String) {
+            val svc = instance
+            if (svc == null) {
+                Log.w(TAG, "show() called but AccessibilityService instance is null")
+                return
+            }
+            try {
+                svc.showFullscreenMirror(displayId, spec)
+            } catch (e: Exception) {
+                Log.e(TAG, "show() failed", e)
+            }
+        }
+
+        fun hide() {
+            instance?.hideOverlay()
+        }
+
+        fun rebindMirror() {
+            instance?.rebindMirror()
+        }
+    }
+}

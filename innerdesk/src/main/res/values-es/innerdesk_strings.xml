@@ -21,7 +21,9 @@
     <string name="innerdesk_status_error">No se pudo iniciar el escritorio: %1$s</string>
     <string name="innerdesk_need_both">Concede acceso a Shizuku y activa Accesibilidad antes de iniciar el escritorio.</string>
     <string name="innerdesk_trackpad_hint">Trackpad: mueve para apuntar, toca para hacer clic, desliza con dos dedos para desplazarte</string>
+    <string name="innerdesk_resume_overlay">Volver al escritorio</string>
     <string name="innerdesk_overlay_hint">Toca la flecha lateral para mostrar los controles del escritorio.</string>
+    <string name="innerdesk_overlay_trackpad">Trackpad</string>
     <string name="innerdesk_overlay_close">Cerrar escritorio</string>
     <string name="innerdesk_overlay_settings">Ajustes del escritorio</string>
     <string name="innerdesk_notif_title">Sesión de escritorio InnerDesk</string>

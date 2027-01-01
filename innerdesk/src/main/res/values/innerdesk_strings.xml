@@ -21,7 +21,9 @@
     <string name="innerdesk_status_error">Could not start desktop: %1$s</string>
     <string name="innerdesk_need_both">Grant Shizuku access and enable Accessibility before starting the desktop.</string>
     <string name="innerdesk_trackpad_hint">Trackpad: move to point, tap to click, two-finger scroll</string>
+    <string name="innerdesk_resume_overlay">Back to desktop</string>
     <string name="innerdesk_overlay_hint">Tap the side arrow to reveal desktop controls.</string>
+    <string name="innerdesk_overlay_trackpad">Trackpad</string>
     <string name="innerdesk_overlay_close">Close desktop</string>
     <string name="innerdesk_overlay_settings">Desktop settings</string>
     <string name="innerdesk_notif_title">InnerDesk desktop session</string>
