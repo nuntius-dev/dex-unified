@@ -6,7 +6,7 @@
     <string name="module_updates_separator" translatable="false">", "</string>
     <string name="module_update_available">Actualización disponible</string>
     <string name="module_update_action">Actualizar</string>
-    <string name="bug_error_count">Errores registrados: %1</string>
+    <string name="bug_error_count">Errores registrados: %1$d</string>
     <string name="bug_error_unavailable">Este error ya no está disponible.</string>
     <string name="bug_module_observations">Observaciones de módulos al exportar</string>
     <string name="bug_preview">Vista previa del informe</string>
@@ -22,7 +22,7 @@
     <string name="tour_settings">Guía de uso</string>
     <string name="tour_replay">Repetir una guía</string>
     <string name="tour_general">Aspectos básicos de DexAdvanced</string>
-    <string name="tour_progress">Paso %1 de %2</string>
+    <string name="tour_progress">Paso %1$d de %2$d</string>
     <string name="tour_back">Atrás</string>
     <string name="tour_skip">Omitir</string>
     <string name="tour_next">Siguiente</string>

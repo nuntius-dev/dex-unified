@@ -1,14 +1,14 @@
-<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
-    <string name="charging_widget_label">Charging power</string>
-    <string name="charging_widget_idle">No active monitoring session</string>
-    <string name="charging_overlay_title">Charging display</string>
-    <string name="charging_channel_control">Charging monitoring</string>
-    <string name="charging_channel_device">Device charging power</string>
-    <string name="charging_channel_live">Device live updates</string>
-    <string name="charging_channel_test">Test charging power</string>
-    <string name="charging_channel_test_live">Test live updates</string>
-    <string name="charging_monitoring">Monitoring · Stop at any time</string>
-    <string name="charging_test_data">Test data</string>
-    <string name="charging_stop">Stop monitoring</string>
-    <string name="charging_short_battery">Battery</string>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="es">
+    <string name="charging_widget_label">Potencia de carga</string>
+    <string name="charging_widget_idle">Sin sesión de supervisión activa</string>
+    <string name="charging_overlay_title">Pantalla de carga</string>
+    <string name="charging_channel_control">Supervisión de carga</string>
+    <string name="charging_channel_device">Potencia de carga del dispositivo</string>
+    <string name="charging_channel_live">Actualizaciones en directo del dispositivo</string>
+    <string name="charging_channel_test">Probar potencia de carga</string>
+    <string name="charging_channel_test_live">Probar actualizaciones en directo</string>
+    <string name="charging_monitoring">Supervisando · Detener en cualquier momento</string>
+    <string name="charging_test_data">Datos de prueba</string>
+    <string name="charging_stop">Detener supervisión</string>
+    <string name="charging_short_battery">Batería</string>
 </resources>

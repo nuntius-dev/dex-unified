@@ -12,8 +12,8 @@
     <string name="charge_limit_restore">Restaurar ajustes de carga</string>
     <string name="charge_limit_enable">Activar protección de batería</string>
     <string name="battery_power">Energía de la batería</string>
-    <string name="battery_power_level">Nivel de batería · %1</string>
-    <string name="battery_power_temp">Temperatura · %1</string>
+    <string name="battery_power_level">Nivel de batería · %1$s</string>
+    <string name="battery_power_temp">Temperatura · %1$s</string>
     <string name="charge_limit_inactive">Desactivado</string>
     <string name="charge_previous_pending">La sesión anterior todavía debe restaurarse. Inicia Shizuku y luego selecciona Restaurar.</string>
     <string name="charge_module_name">Protección de batería</string>

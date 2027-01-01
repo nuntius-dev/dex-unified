@@ -1,5 +1,5 @@
 <resources>
-    <string name="display_feature_name" translatable="false">DeX Auto Hz</string>
+    <string name="display_feature_name" translatable="false">Auto Hz de DeX</string>
     <style name="Theme.Dex" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/dex_primary</item>
         <item name="colorOnPrimary">@color/dex_on_primary</item>

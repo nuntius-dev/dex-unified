@@ -1,70 +1,70 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="dwp_service_label">DeX Live Wallpaper</string>
-    <string name="dwp_service_description">Separate video and slideshow live wallpaper for Samsung DeX powered by Samsung native wallpaper slot (which=9).</string>
+    <string name="dwp_service_label">Fondo animado de DeX</string>
+    <string name="dwp_service_description">Fondo animado independiente de video y diapositivas para Samsung DeX mediante la ranura nativa de Samsung (which=9).</string>
 
-    <string name="dwp_title">DeX Live Wallpaper</string>
-    <string name="dwp_overview_status">Status</string>
-    <string name="dwp_overview_dex">DeX display</string>
-    <string name="dwp_overview_open">Open DeX Live Wallpaper</string>
-    <string name="dwp_status_active">Active on DeX</string>
-    <string name="dwp_status_waiting_dex">Enabled · waiting for DeX</string>
-    <string name="dwp_status_no_video">No media selected</string>
-    <string name="dwp_status_video_ready">Ready (off)</string>
-    <string name="dwp_status_dex_connected">Connected (#%1$d)</string>
-    <string name="dwp_status_dex_disconnected">Not connected</string>
+    <string name="dwp_title">Fondo animado de DeX</string>
+    <string name="dwp_overview_status">Estado</string>
+    <string name="dwp_overview_dex">Pantalla DeX</string>
+    <string name="dwp_overview_open">Abrir Fondo animado de DeX</string>
+    <string name="dwp_status_active">Activo en DeX</string>
+    <string name="dwp_status_waiting_dex">Activado · esperando DeX</string>
+    <string name="dwp_status_no_video">Sin contenido seleccionado</string>
+    <string name="dwp_status_video_ready">Listo (desactivado)</string>
+    <string name="dwp_status_dex_connected">Conectado (n.º %1$d)</string>
+    <string name="dwp_status_dex_disconnected">No conectado</string>
 
-    <string name="dwp_enable_label">Enable DeX live wallpaper</string>
-    <string name="dwp_enable_desc">Plays muted behind DeX icons and taskbar. Turn off to restore default DeX wallpaper.</string>
-    <string name="dwp_applying">Applying to DeX…</string>
-    <string name="dwp_rendering_scale">Preparing video for DeX… %1$d%%</string>
-    <string name="dwp_rendering_slideshow">Building smooth slideshow… %1$d%%</string>
-    <string name="dwp_restoring">Restoring default DeX wallpaper…</string>
-    <string name="dwp_msg_apply_failed">Could not apply wallpaper</string>
-    <string name="dwp_msg_restore_failed">Could not restore wallpaper</string>
+    <string name="dwp_enable_label">Activar fondo animado de DeX</string>
+    <string name="dwp_enable_desc">Se reproduce sin sonido detrás de los iconos y la barra de tareas de DeX. Desactívalo para restaurar el fondo predeterminado de DeX.</string>
+    <string name="dwp_applying">Aplicando a DeX…</string>
+    <string name="dwp_rendering_scale">Preparando video para DeX… %1$d%%</string>
+    <string name="dwp_rendering_slideshow">Creando presentación fluida… %1$d%%</string>
+    <string name="dwp_restoring">Restaurando fondo predeterminado de DeX…</string>
+    <string name="dwp_msg_apply_failed">No se pudo aplicar el fondo</string>
+    <string name="dwp_msg_restore_failed">No se pudo restaurar el fondo</string>
 
     <string name="dwp_mode_video">Video</string>
-    <string name="dwp_mode_images">Images</string>
-    <string name="dwp_pick_video">Choose video</string>
-    <string name="dwp_pick_images">Choose images</string>
-    <string name="dwp_add_images">Add images</string>
-    <string name="dwp_clear_video">Clear</string>
-    <string name="dwp_preview_empty">Choose a local MP4/WebM/MKV video to preview and apply to Samsung DeX.</string>
-    <string name="dwp_images_empty">Choose multiple images to cycle smoothly with crossfade transitions on Samsung DeX.</string>
-    <string name="dwp_slide_interval">Change every</string>
+    <string name="dwp_mode_images">Imágenes</string>
+    <string name="dwp_pick_video">Elegir video</string>
+    <string name="dwp_pick_images">Elegir imágenes</string>
+    <string name="dwp_add_images">Añadir imágenes</string>
+    <string name="dwp_clear_video">Borrar</string>
+    <string name="dwp_preview_empty">Elige un video local MP4/WebM/MKV para previsualizarlo y aplicarlo a Samsung DeX.</string>
+    <string name="dwp_images_empty">Elige varias imágenes para alternarlas con transiciones suaves en Samsung DeX.</string>
+    <string name="dwp_slide_interval">Cambiar cada</string>
     <string name="dwp_seconds_format">%1$ds</string>
 
-    <string name="dwp_scale_mode">Scale mode</string>
-    <string name="dwp_scale_fit">Fit</string>
-    <string name="dwp_scale_fill">Fill</string>
-    <string name="dwp_scale_stretch">Stretch</string>
+    <string name="dwp_scale_mode">Modo de escala</string>
+    <string name="dwp_scale_fit">Ajustar</string>
+    <string name="dwp_scale_fill">Rellenar</string>
+    <string name="dwp_scale_stretch">Estirar</string>
 
-    <string name="tip_dwp_enable">Enable or disable the live wallpaper on the DeX slot (which=9) without affecting phone or lock screen wallpapers. Auto-applies when DeX connects and plays continuously without periodic restarts. Diagnostics are under Settings → Activity log / Report a bug.</string>
-    <string name="tip_dwp_mode_video">Use a muted, seamlessly looping MP4/WebM/MKV video as the DeX wallpaper.</string>
-    <string name="tip_dwp_mode_images">Select multiple images to cycle smoothly with crossfade transitions on DeX.</string>
-    <string name="tip_dwp_pick_video">Pick a video file from device storage. If enabled, the new video applies to DeX immediately.</string>
-    <string name="tip_dwp_pick_images">Pick multiple images to build a smooth slideshow wallpaper on DeX.</string>
-    <string name="tip_dwp_add_images">Append more images to the current slideshow list.</string>
-    <string name="tip_dwp_clear">Clear the selected media and restore the default DeX wallpaper.</string>
-    <string name="tip_dwp_slide_interval">How long each image is displayed before crossfading to the next.</string>
-    <string name="tip_dwp_scale_fit">Show the entire frame preserving aspect ratio (may show letterbox bars).</string>
-    <string name="tip_dwp_scale_fill">Fill the DeX display preserving aspect ratio, cropping edges if needed.</string>
-    <string name="tip_dwp_scale_stretch">Stretch the media to match the full DeX display resolution.</string>
+    <string name="tip_dwp_enable">Activa o desactiva el fondo animado en la ranura DeX (which=9) sin afectar al fondo del teléfono ni de bloqueo. Se aplica automáticamente al conectar DeX y se reproduce sin reinicios periódicos. Los diagnósticos están en Ajustes → Registro de actividad / Informe de error.</string>
+    <string name="tip_dwp_mode_video">Usa un video MP4/WebM/MKV sin sonido y en bucle continuo como fondo de DeX.</string>
+    <string name="tip_dwp_mode_images">Selecciona varias imágenes para alternarlas con transiciones suaves en DeX.</string>
+    <string name="tip_dwp_pick_video">Elige un archivo de video del almacenamiento. Si está activado, el nuevo video se aplica a DeX de inmediato.</string>
+    <string name="tip_dwp_pick_images">Elige varias imágenes para crear una presentación fluida como fondo en DeX.</string>
+    <string name="tip_dwp_add_images">Añade más imágenes a la lista actual de diapositivas.</string>
+    <string name="tip_dwp_clear">Borra el contenido seleccionado y restaura el fondo predeterminado de DeX.</string>
+    <string name="tip_dwp_slide_interval">Tiempo que se muestra cada imagen antes de pasar a la siguiente con fundido.</string>
+    <string name="tip_dwp_scale_fit">Muestra el fotograma completo conservando la relación de aspecto (pueden aparecer barras).</string>
+    <string name="tip_dwp_scale_fill">Rellena la pantalla DeX conservando la relación de aspecto y recortando bordes si hace falta.</string>
+    <string name="tip_dwp_scale_stretch">Estira el contenido para igualar la resolución completa de la pantalla DeX.</string>
 
-    <string name="dwp_shizuku_needed">Connect Shizuku (UID 2000) to enable or change the DeX wallpaper.</string>
-    <string name="dwp_manage_shizuku">Manage Shizuku</string>
+    <string name="dwp_shizuku_needed">Conecta Shizuku (UID 2000) para activar o cambiar el fondo de DeX.</string>
+    <string name="dwp_manage_shizuku">Gestionar Shizuku</string>
 
-    <string name="dwp_section_diagnostics">Diagnostics</string>
-    <string name="dwp_show">Show</string>
-    <string name="dwp_hide">Hide</string>
-    <string name="dwp_save_baseline">Save baseline</string>
-    <string name="dwp_baseline_active">Baseline saved: %1$s</string>
-    <string name="dwp_baseline_saved_toast">Baseline snapshot saved. Re-run diagnostics when the freeze occurs.</string>
-    <string name="dwp_resume_playback">Resume (reuse MP4)</string>
-    <string name="dwp_resuming">Resuming DeX wallpaper without re-encoding…</string>
-    <string name="dwp_resume_ok">Resume command sent using existing MP4.</string>
-    <string name="dwp_run_probe">Run diagnostics</string>
-    <string name="dwp_copy_report">Copy report</string>
-    <string name="dwp_copied">Diagnostics report copied to clipboard.</string>
-    <string name="dwp_probe_empty">Tap “Save baseline” before waiting, then “Run diagnostics” if playback freezes.</string>
+    <string name="dwp_section_diagnostics">Diagnósticos</string>
+    <string name="dwp_show">Mostrar</string>
+    <string name="dwp_hide">Ocultar</string>
+    <string name="dwp_save_baseline">Guardar referencia</string>
+    <string name="dwp_baseline_active">Referencia guardada: %1$s</string>
+    <string name="dwp_baseline_saved_toast">Instantánea de referencia guardada. Vuelve a ejecutar los diagnósticos cuando se produzca el bloqueo.</string>
+    <string name="dwp_resume_playback">Reanudar (reutilizar MP4)</string>
+    <string name="dwp_resuming">Reanudando fondo de DeX sin recodificar…</string>
+    <string name="dwp_resume_ok">Comando de reanudación enviado usando el MP4 existente.</string>
+    <string name="dwp_run_probe">Ejecutar diagnósticos</string>
+    <string name="dwp_copy_report">Copiar informe</string>
+    <string name="dwp_copied">Informe de diagnósticos copiado al portapapeles.</string>
+    <string name="dwp_probe_empty">Toca «Guardar referencia» antes de esperar y luego «Ejecutar diagnósticos» si la reproducción se congela.</string>
 </resources>
