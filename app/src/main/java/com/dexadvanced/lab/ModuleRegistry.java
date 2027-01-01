@@ -278,6 +278,21 @@ public final class ModuleRegistry {
                     Set.of("CAMERA", "SYSTEM_ALERT_WINDOW", "FOREGROUND_SERVICE_CAMERA"),
                     Set.of("camera.front", "camera.back", "camera.floating_overlay"),
                     Kind.MODULAR_FEATURE
+            ),
+            new Spec(
+                    "innerdesk", "InnerDesk", R.string.nav_innerdesk, R.string.desc_innerdesk, R.drawable.ic_display,
+                    "com.dexadvanced.lab.innerdesk.InnerDeskFeatureEntry", null,
+                    Set.of("innerdesk.virtual_desktop"),
+                    Set.of(
+                            "ACCESSIBILITY_SERVICE",
+                            "SYSTEM_ALERT_WINDOW",
+                            "POST_NOTIFICATIONS",
+                            "FOREGROUND_SERVICE_SPECIAL_USE",
+                            "WAKE_LOCK",
+                            "REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
+                    ),
+                    Set.of("innerdesk.virtual_desktop", "innerdesk.trackpad"),
+                    Kind.MODULAR_FEATURE
             )
     );
 

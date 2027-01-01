@@ -13,6 +13,7 @@ class ModuleCategoryTest {
             "multimonitor" to ModuleCategory.DISPLAY,
             "dexweb" to ModuleCategory.DISPLAY,
             "displayinventory" to ModuleCategory.DISPLAY,
+            "innerdesk" to ModuleCategory.DISPLAY,
             "bypass" to ModuleCategory.BATTERY,
             "batterymonitor" to ModuleCategory.BATTERY,
             "camera" to ModuleCategory.OTHER,

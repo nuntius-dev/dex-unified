@@ -29,7 +29,8 @@ public class OtaUpgrade0430RegressionTest {
             "bypass", "displaycontrol", "phonemirror", "multimonitor", "dexweb");
     private static final Map<String, String> VERSIONS_0431 = Map.of(
             "bypass", "1.0.0", "displaycontrol", "1.0.0", "phonemirror", "1.0.0",
-            "multimonitor", "1.0.0", "dexweb", "1.0.2", "camera", "0.1.0-dev.2");
+            "multimonitor", "1.0.0", "dexweb", "1.0.2", "camera", "0.1.0-dev.2",
+            "innerdesk", "0.1.0-dev.1");
 
     @Test
     public void otaHostPreservesCore141AndStableModulesIncludingCamera() {

@@ -5,6 +5,7 @@
     <string name="nav_dex_web">DeX Web</string>
     <string name="nav_phone_mirror">PhoneMirror</string>
     <string name="nav_camera">Visor de cámara</string>
+    <string name="nav_innerdesk">InnerDesk</string>
     <string name="open_dex_web">Abrir DeX Web</string>
     <string name="open_phone_mirror">Abrir PhoneMirror</string>
     <string name="open_multi_monitor">Abrir Multi Monitor</string>

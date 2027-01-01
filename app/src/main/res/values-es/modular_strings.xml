@@ -106,6 +106,7 @@
     <string name="desc_multimonitor">Conecta pantallas Miracast / Wireless DeX y organiza la disposición del puntero en varios monitores.</string>
     <string name="desc_dexweb">Transmite Wireless DeX o una pantalla virtual a Chrome por la red local (Android 14+).</string>
     <string name="desc_camera">Muestra las cámaras frontal y trasera del dispositivo en DeX, directa o en ventana flotante.</string>
+    <string name="desc_innerdesk">Ejecuta el escritorio de Samsung One UI 8 o Pixel Android 16 en la pantalla del teléfono, con control de trackpad.</string>
     <string name="migration_title">Completar actualización desde 0.4.28</string>
     <string name="migration_body">Se conservaron tus ajustes guardados y los registros de recuperación. Instala los %1$d módulos de funciones en una sola sesión de instalación de Android para restaurar la funcionalidad completa.</string>
     <string name="migration_modules_list">Módulos a instalar: %1$s</string>

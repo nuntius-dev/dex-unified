@@ -23,7 +23,7 @@ internal enum class ModuleCategory(@StringRes val titleRes: Int) {
         fun of(spec: ModuleRegistry.Spec): ModuleCategory = fromCategoryKey(spec.category, spec.id)
 
         fun of(specId: String): ModuleCategory = when (specId) {
-            "displaycontrol", "phonemirror", "multimonitor", "dexweb", "displayinventory" -> DISPLAY
+            "displaycontrol", "phonemirror", "multimonitor", "dexweb", "displayinventory", "innerdesk" -> DISPLAY
             "bypass", "batterymonitor" -> BATTERY
             "camera" -> OTHER
             else -> OTHER

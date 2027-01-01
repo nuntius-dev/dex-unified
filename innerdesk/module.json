@@ -14,6 +14,7 @@
     "es": "Ejecuta el escritorio de Samsung One UI 8 o Pixel Android 16 en la pantalla del teléfono, con control de trackpad."
   },
   "category": "display",
+  "iconName": "ic_display",
   "entryClass": "com.dexadvanced.lab.innerdesk.InnerDeskFeatureEntry",
   "resources": ["innerdesk.virtual_desktop"],
   "permissions": [
