@@ -13,7 +13,7 @@
 
 Copyright © 2026 Hữu Biên (bjendaik).
 
-The original DexAdvanced source code for which the project copyright holder has the necessary rights is licensed under the [GNU General Public License, version 3 only (GPL-3.0-only)](LICENSE), unless a file or component states otherwise. Third-party code, SDKs, libraries, and their notices remain subject to their respective terms; see [Third-party licensing notes](THIRD_PARTY_NOTICES.md).
+The original DexAdvanced source code for which the project copyright holder has the necessary rights is licensed under the [GNU General Public License, version 3 only (GPL-3.0-only)](LICENSE), unless a file or component states otherwise. Third-party code, SDKs, libraries, and their notices remain subject to their respective terms; see [Third-party licensing notes](THIRD_PARTY_NOTICES.md). The `:innerdesk` component is adapted from InnerDesk under AGPL-3.0-or-later and is distributed together under GPL-3.0 §13; see [`innerdesk/LICENSE-AGPL-3.0`](innerdesk/LICENSE-AGPL-3.0) and [`innerdesk/NOTICE`](innerdesk/NOTICE).
 
 
 ---
@@ -35,6 +35,7 @@ The original DexAdvanced source code for which the project copyright holder has 
 | **Camera Viewer** (`:camera`) | Android 12+, camera permission; compatible USB/HDMI capture hardware for external video | Preview built-in cameras, USB UVC webcams or HDMI capture cards in-app or in a floating window. External camera compatibility depends on hardware and firmware; floating mode requires overlay permission. |
 | **DeX Live Wallpaper** (`:dexwallpaper`) | Android 12+, supported Samsung DeX firmware, Shizuku | Set a separate video live wallpaper for DeX using the Samsung-native wallpaper slot; phone wallpaper remains unchanged. |
 | **Cursor Effects** (`:cursorfx`) | Android 12+, Samsung DeX, Shizuku | Customize cursor themes (CUR/ANI/ZIP), pointer size and motion effects. System cursor behavior depends on firmware. |
+| **InnerDesk** (`:innerdesk`, DEV preview) | Samsung **One UI 8+ (SDK 36+)** or **Pixel (SDK 36+)**, Shizuku (ADB shell UID 2000), AccessibilityService opt-in | Runs a full-screen virtual desktop on the phone screen with a built-in trackpad panel. Accessibility is used only for the overlay and controls; no screen content or input leaves the device. Not yet accepted on a real device. |
 | **Workspace Manager** (`:workspace`) | Android 12+, active Samsung DeX, Shizuku | Save up to five apps in a workspace profile with a target display and window layout. Launch manually or automatically when DeX starts; window behavior depends on the app and firmware. |
 
 ---
@@ -142,6 +143,8 @@ The latest Stable versions for Base `0.4.37` are listed below, combining the imm
 | Workspace Manager | [`workspace/`](workspace/) | `0.1.0` | Saved app profiles, target displays, window layouts and auto-launch in DeX. |
 
 **In development:** Game Mapper (keyboard/mouse mapping to touch controls for games) is available as a DEV-only preview (`0.1.0-dev.1`); it is not yet Stable. DeX Live Wallpaper also has a newer DEV build, while its Stable release remains `0.2.3`. DEV builds are available separately only with Developer Mode enabled.
+
+**InnerDesk (`:innerdesk`)** is a DEV-only preview (`0.1.0-dev.1`) adapting [InnerDesk](https://github.com/zanderp/inner-desk) on top of `:core-shizuku` (Shizuku UID 2000). It requires Samsung One UI 8+ (SDK 36+) or Pixel (SDK 36+), and enabling its AccessibilityService in system settings is required before starting the desktop. The MVP covers desktop start/stop and a trackpad panel; no floating tile or DPI/tablet controls yet. InnerDesk is licensed under AGPL-3.0-or-later; its license and `NOTICE` are preserved in [`innerdesk/`](innerdesk/) and visible in the module UI. The module has no backend, telemetry or updater.
 
 Version sources: [latest Base](https://github.com/bjendaik/DexAdvanced/blob/ota-catalog/latest.json) · [bundled Base catalog](https://github.com/bjendaik/DexAdvanced/blob/ota-catalog/catalog/1f0bffcdc82e489b4ead9bd797414e4a15d43b24-52452036548-1/catalog.json) · [Stable module OTA](https://github.com/bjendaik/DexAdvanced/blob/ota-catalog/module-updates/1f0bffcdc82e489b4ead9bd797414e4a15d43b24-52452036548-1/index.json) · [DEV module OTA](https://github.com/bjendaik/DexAdvanced/blob/ota-catalog/module-updates/1f0bffcdc82e489b4ead9bd797414e4a15d43b24-52452036548-1/dev-index.json).
 

@@ -30,6 +30,12 @@ Optimize Codex and other AI agents' usage for this project:
 - All current and future modules must automatically support redacted TXT bug-report export and opening the GitHub New Issue page (`https://github.com/bjendaik/DexAdvanced/issues/new`). Never use a backend, the GitHub API, OAuth/PAT or automatic issue submission for this in-app reporting feature.
 - Every new Base or module release must provide VI/EN **in-app OTA release notes** following the [release notes schema](docs/release-notes.md). Add them to release metadata, not hardcoded UI. Do not invent release notes for old versions.
 
+## InnerDesk component (`:innerdesk`)
+
+- `:innerdesk` is a dynamic split adapting InnerDesk (AGPL-3.0-or-later) on top of `:core-shizuku` (strict Shizuku UID 2000). Preserve its copyright headers, `innerdesk/LICENSE-AGPL-3.0`, `innerdesk/NOTICE`, the bundled `assets/innerdesk/` copies, the visible UI attribution and the `THIRD_PARTY_NOTICES.md` entry. Combined distribution with GPL-3.0-only Base is permitted by GPL-3.0 §13.
+- Keep its permissions, components and dependencies inside the split: do not add InnerDesk permissions or components to Base, do not add new Maven dependencies, and do not introduce a backend, telemetry, updater, pairing PIN, watchdog, `PrivDaemon`, duplicate `ShizukuProvider` or arbitrary `exec(String)` shell paths.
+- Feature support requires Samsung One UI 8+ (SDK 36+) or Pixel (SDK 36+) plus Shizuku UID 2000 and the user's AccessibilityService opt-in. Device acceptance, Stable promotion and OTA publication require explicit owner confirmation; report CI artifacts as unaccepted until then.
+
 ## Mandatory policy: DEV releases and real-device acceptance
 
 - Current acceptance device: Samsung Galaxy S24 Ultra SM-S928B, Android 17, One UI platform 180000. The project owner, Hữu Biên (bjendaik), downloads, installs and tests releases directly on the physical phone.
