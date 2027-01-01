@@ -49,7 +49,6 @@ internal object ModuleDataPolicy {
         "bypass" -> listOf("charging_preferences")
         "phonemirror" -> if ("displaycontrol" !in installedAfterRemoval) listOf(SHARED_SCREEN_POWER_PREF) else emptyList()
         "dexweb" -> listOf("dev.dexweb.MainActivity")
-        "spen" -> listOf("mouse")
         "camera" -> listOf("camera_viewer_prefs")
         else -> emptyList()
     }

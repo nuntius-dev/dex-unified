@@ -12,7 +12,6 @@ Set-Location $repo
 
 $hostVersion = Get-Content "lab-version.properties" -Raw | ConvertFrom-StringData
 $modules = $hostVersion.moduleIds.Split(",")
-if ($IncludeSpen -or $env:LAB_SPEN_SDK_DIR) { $modules += "spen" }
 $code = $hostVersion.hostVersionCode
 $version = $hostVersion.hostVersionName
 $out = if ($OutputDirectory) { $OutputDirectory } else { Join-Path $repo "dist-local" }

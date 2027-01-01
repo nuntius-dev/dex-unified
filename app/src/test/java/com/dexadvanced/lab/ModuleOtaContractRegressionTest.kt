@@ -127,7 +127,6 @@ class ModuleOtaContractRegressionTest {
         val candidates = mapOf(
             "phonemirror" to ("1.0.0" to "1.0.1"),
             "dexweb" to ("1.0.2" to "1.0.3"),
-            "spen" to ("1.0.0" to "1.0.1"),
         )
         for ((id, versions) in candidates) {
             val (oldVersion, newVersion) = versions

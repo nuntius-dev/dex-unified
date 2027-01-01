@@ -14,7 +14,7 @@ import java.util.*;
 import java.util.zip.ZipFile;
 
 public final class ModuleRegistry {
-    private static final Set<String> PRINCIPAL = Set.of("displaycontrol", "bypass", "phonemirror", "multimonitor", "dexweb", "spen");
+    private static final Set<String> PRINCIPAL = Set.of("displaycontrol", "bypass", "phonemirror", "multimonitor", "dexweb");
 
     static boolean isPrincipal(String id) { return PRINCIPAL.contains(id); }
 
@@ -123,7 +123,7 @@ public final class ModuleRegistry {
                     case "ic_phone_mirror", "phone_mirror", "mirror" -> R.drawable.ic_phone_mirror;
                     case "ic_multi_monitor", "multi_monitor", "monitors" -> R.drawable.ic_multi_monitor;
                     case "ic_dex_web", "dex_web", "web" -> R.drawable.ic_dex_web;
-                    case "ic_pen", "pen", "spen" -> R.drawable.ic_pen;
+                    case "ic_pen", "pen" -> R.drawable.ic_pen;
                     case "ic_camera", "camera" -> R.drawable.ic_camera;
                     case "ic_dex_live_wallpaper", "dex_live_wallpaper", "live_wallpaper" -> R.drawable.ic_dex_live_wallpaper;
                     default -> R.drawable.ic_menu;
@@ -269,14 +269,6 @@ public final class ModuleRegistry {
                     Set.of(ResourceCatalog.DISPLAY_VIRTUAL_DEXWEB, ResourceCatalog.DISPLAY_WIRELESS_MIRACAST),
                     Set.of("SHIZUKU", "INTERNET", "POST_NOTIFICATIONS", "FOREGROUND_SERVICE_SPECIAL_USE"),
                     Set.of("dexweb.lan_stream", "dexweb.virtual_display", "dexweb.file_transfer"),
-                    Kind.MODULAR_FEATURE
-            ),
-            new Spec(
-                    "spen", "S Pen Air Mouse", R.string.nav_spen, R.string.desc_spen, R.drawable.ic_pen,
-                    "vn.spenairmouse.dex.SpenFeatureEntry", null,
-                    Set.of(ResourceCatalog.BLUETOOTH_SPEN, ResourceCatalog.INPUT_VIRTUAL_MOUSE),
-                    Set.of("BLUETOOTH_CONNECT", "Shizuku (UID 2000)", "POST_NOTIFICATIONS"),
-                    Set.of(),
                     Kind.MODULAR_FEATURE
             ),
             new Spec(

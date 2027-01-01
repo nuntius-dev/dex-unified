@@ -8,8 +8,6 @@ def includeMockModules = false
 def labVersion = new Properties()
 rootProject.file('lab-version.properties').withInputStream { labVersion.load(it) }
 def featureIds = labVersion.getProperty('moduleIds').split(',').toList()
-def includeSpen = providers.gradleProperty('labSpenSdkDir').orElse(providers.environmentVariable('LAB_SPEN_SDK_DIR')).isPresent()
-if (includeSpen) featureIds.add('spen')
 def addModuleId = providers.gradleProperty('labAddModuleId').getOrNull()
 def baseFeatureIds = new ArrayList<>(featureIds)
 if (addModuleId && rootProject.file("$addModuleId/build.gradle").isFile() && !(addModuleId in featureIds)) {
@@ -19,7 +17,7 @@ if (addModuleId && rootProject.file("$addModuleId/build.gradle").isFile() && !(a
 // published release states for BuildConfig so promoting a module does not alter the Base.
 def targetBaseCatalog = providers.gradleProperty('labTargetBaseCatalogFile').map { file(it) }.getOrNull()
 def targetBaseReleaseStates = [:]
-def contractFeatureIds = (baseFeatureIds + ['spen']).unique()
+def contractFeatureIds = new ArrayList<>(baseFeatureIds)
 if (targetBaseCatalog != null) {
     if (!targetBaseCatalog.isFile()) throw new GradleException('Target Base catalog is missing')
     def parsedTarget = new groovy.json.JsonSlurper().parse(targetBaseCatalog)
@@ -57,7 +55,6 @@ android {
         }
         buildConfigField 'String', 'LAB_BUILD_ID', '"' + labBuildId + '"'
         buildConfigField 'boolean', 'INCLUDE_MOCK_MODULES', includeMockModules.toString()
-        buildConfigField 'boolean', 'INCLUDE_SPEN', includeSpen.toString()
         buildConfigField 'String', 'MODULE_CONTRACTS', groovy.json.JsonOutput.toJson(groovy.json.JsonOutput.toJson(moduleContracts))
     }
 

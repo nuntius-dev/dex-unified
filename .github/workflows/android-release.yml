@@ -110,7 +110,7 @@ jobs:
           if not re.fullmatch(r"[0-9][A-Za-z0-9._-]*", version):
               raise SystemExit(f"Unsafe versionName for tag: {version}")
 
-          expected_splits = [*props["moduleIds"].split(","), "spen"]
+          expected_splits = props["moduleIds"].split(",")
           actual_splits = [m["id"] for m in catalog["modules"]]
           if actual_splits != expected_splits:
               raise SystemExit(f"Unexpected modular splits: {actual_splits} != {expected_splits}")

@@ -12,7 +12,7 @@ public class ModuleRegistryTest {
     }
 
     @Test public void listsSixPrincipalModulesPlusDevCameraWithDeveloperVisibilityPolicy() {
-        assertEquals(java.util.Set.of("bypass", "displaycontrol", "phonemirror", "multimonitor", "dexweb", "spen", "camera"),
+        assertEquals(java.util.Set.of("bypass", "displaycontrol", "phonemirror", "multimonitor", "dexweb", "camera"),
                 ModuleRegistry.visibleSpecs().stream()
                 .filter(spec -> spec.kind != ModuleRegistry.Kind.MOCK_REGRESSION)
                 .map(spec -> spec.id).collect(java.util.stream.Collectors.toSet()));
@@ -21,7 +21,7 @@ public class ModuleRegistryTest {
         assertNull(ModuleRegistry.find("displayinventory"));
         assertTrue(ModuleRegistry.MOCK_SPECS.isEmpty());
         assertEquals(7, ModuleRegistry.ALL.size());
-        for (String principal : java.util.List.of("bypass", "displaycontrol", "phonemirror", "multimonitor", "dexweb", "spen")) {
+        for (String principal : java.util.List.of("bypass", "displaycontrol", "phonemirror", "multimonitor", "dexweb")) {
             assertTrue(ModuleRegistry.isPrincipal(principal));
             assertNotNull(ModuleRegistry.find(principal));
         }
@@ -42,11 +42,6 @@ public class ModuleRegistryTest {
         assertNotNull(resources.acquire("other", camera.resources));
     }
 
-    @Test public void spenUsesTheHostNavigationInsteadOfAStandaloneActivity() {
-        var spen = ModuleRegistry.find("spen");
-        assertNotNull(spen.entryClass);
-        assertNull(spen.activityClass);
-    }
 
     @Test(expected = java.io.IOException.class)
     public void rejectsInvalidManifest() throws Exception {

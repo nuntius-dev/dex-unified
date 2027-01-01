@@ -24,12 +24,12 @@ public class OtaUpgrade0430RegressionTest {
     private static final String TEST_BUILD_ID = "a".repeat(40) + "-106-1";
     private static final String TEST_SIGNER = "b".repeat(64);
     private static final Set<String> FIVE_STABLE = Set.of(
-            "bypass", "phonemirror", "multimonitor", "dexweb", "spen");
+            "bypass", "phonemirror", "multimonitor", "dexweb");
     private static final Set<String> SIX_STABLE_0431 = Set.of(
-            "bypass", "displaycontrol", "phonemirror", "multimonitor", "dexweb", "spen");
+            "bypass", "displaycontrol", "phonemirror", "multimonitor", "dexweb");
     private static final Map<String, String> VERSIONS_0431 = Map.of(
             "bypass", "1.0.0", "displaycontrol", "1.0.0", "phonemirror", "1.0.0",
-            "multimonitor", "1.0.0", "dexweb", "1.0.2", "spen", "1.0.0", "camera", "0.1.0-dev.2");
+            "multimonitor", "1.0.0", "dexweb", "1.0.2", "1.0.0", "camera", "0.1.0-dev.2");
 
     @Test
     public void otaHostPreservesCore141AndStableModulesIncludingCamera() {
@@ -74,7 +74,7 @@ public class OtaUpgrade0430RegressionTest {
 
         // Upgrading from 0.4.30 with Camera 0.1.0-dev.1 already installed preserves & upgrades Camera to 0.1.0-dev.2.
         var sevenInstalled = Set.of(
-                "bypass", "displaycontrol", "phonemirror", "multimonitor", "dexweb", "spen", "camera");
+                "bypass", "displaycontrol", "phonemirror", "multimonitor", "dexweb", "camera");
         var planWithCamera = CatalogPolicy.preserveSplits(sevenInstalled, null,
                 id -> catalog.modules.containsKey(id) && catalog.modules.get(id).compatibleWith(catalog, 35));
         assertEquals(sevenInstalled, Set.copyOf(planWithCamera.included()));

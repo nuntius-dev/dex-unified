@@ -175,8 +175,6 @@ def version():
 
 def module_ids(folder):
     ids = version()["moduleIds"].split(",")
-    if (folder / "DexAdvanced-spen.apk").is_file():
-        ids.append("spen")
     return ids
 
 
@@ -852,10 +850,9 @@ def publish(source, target, expected_build, pinned_signer="", channel="public"):
     mode = catalog["signingMode"]
     if mode not in {"persistent", "temporary"}:
         raise ValueError("Unexpected CI signing mode")
-    if mode == "persistent" and ("spen" not in expected_modules
-            or not re.fullmatch(r"[a-f0-9]{64}", pinned_signer)
+    if mode == "persistent" and (not re.fullmatch(r"[a-f0-9]{64}", pinned_signer)
             or catalog["hostSigningSha256"] != pinned_signer):
-        raise ValueError("Persistent publication requires the configured Lab fingerprint and all configured splits")
+        raise ValueError("Persistent publication requires the configured Lab fingerprint")
     candidate_versions = {module["id"]: module_version_key(module) for module in catalog["modules"]}
     files = [(catalog["base"], "DexAdvanced-base.apk")]
     files += [(module, f"DexAdvanced-{module['id']}.apk") for module in catalog["modules"]]

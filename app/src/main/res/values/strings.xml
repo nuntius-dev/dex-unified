@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name" translatable="false">DeX Advanced</string>
-    <string name="spen_dist_title" translatable="false">S Pen Air Mouse</string>
     <string name="bypass_dist_title" translatable="false">Battery Protection</string>
     <string name="display_dist_title" translatable="false">Display Control</string>
     <string name="pm_dist_title" translatable="false">PhoneMirror</string>

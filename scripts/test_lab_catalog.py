@@ -25,7 +25,7 @@ class PublishTest(unittest.TestCase):
         self.source = self.root / "apk"
         self.source.mkdir()
         self.signer = "a" * 64
-        names = [*catalog.version()["moduleIds"].split(","), "spen"]
+        names = catalog.version()["moduleIds"].split(",")
         for name in names:
             (self.source / f"DexAdvanced-{name}.apk").write_bytes(name.encode())
         self.write_base()
@@ -47,16 +47,11 @@ class PublishTest(unittest.TestCase):
             },
         }
 
-    def publish(self, code, attempt, mode, signer, pin, spen_version=None, channel=None):
+    def publish(self, code, attempt, mode, signer, pin, channel=None):
         build = f"{'1' * 40}-1-{attempt}"
         catalog.generate(self.source, build, signer, mode)
         data = catalog.load_json(self.source / "catalog.json")
         data["hostVersionCode"] = code
-        if spen_version is not None:
-            spen_module = next(module for module in data["modules"] if module["id"] == "spen")
-            spen_module["version"] = spen_version
-            if "releaseNotes" in spen_module:
-                spen_module["releaseNotes"]["version"] = spen_version
         catalog.write_json(self.source / "catalog.json", data)
         args = [sys.executable, spec.origin, "publish", self.source, self.target, build]
         if channel:
@@ -92,7 +87,7 @@ class PublishTest(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stderr)
         rejected, result = self.publish(27, 2, "persistent", self.signer, self.signer, "1.0.0-rc9")
         self.assertNotEqual(0, result.returncode)
-        self.assertIn("spen", result.stderr)
+        self.assertIn("module", result.stderr.lower())
         self.assertEqual(first, catalog.load_json(self.target / "latest.json")["buildId"])
         self.assertFalse((self.target / "catalog" / rejected).exists())
 

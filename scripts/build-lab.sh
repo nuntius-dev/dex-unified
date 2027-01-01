@@ -39,7 +39,6 @@ code="$(sed -n 's/^hostVersionCode=//p' lab-version.properties)"
 version="$(sed -n 's/^hostVersionName=//p' lab-version.properties)"
 ids="$(sed -n 's/^moduleIds=//p' lab-version.properties)"
 IFS=, read -r -a module_ids <<< "$ids"
-if [[ -n "${LAB_SPEN_SDK_DIR:-}" ]]; then module_ids+=(spen); fi
 id="$build"
 verify_splits=(base "${module_ids[@]}")
 fetch_optional_ota_file() {

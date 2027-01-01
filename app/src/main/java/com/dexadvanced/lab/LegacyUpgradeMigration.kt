@@ -17,7 +17,7 @@ internal object LegacyUpgradeMigration {
     private const val KEY_PENDING = "pending"
     private const val LEGACY_UPDATE_JOB_ID = 0x44554A
 
-    val TARGET_MODULES = listOf("displaycontrol", "bypass", "phonemirror", "multimonitor", "dexweb", "spen")
+    val TARGET_MODULES = listOf("displaycontrol", "bypass", "phonemirror", "multimonitor", "dexweb")
 
     private val LEGACY_PREFS = listOf(
         "appearance",

@@ -2,7 +2,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="nav_overview">Overview</string>
     <string name="nav_display">Display</string>
-    <string name="nav_spen">S Pen</string>
     <string name="nav_dex_web">DeX Web</string>
     <string name="nav_phone_mirror">PhoneMirror</string>
     <string name="nav_camera">Camera Viewer</string>
@@ -136,7 +135,6 @@
     <string name="tip_overview_toggle_hr">Quickly toggle DeX High Refresh (prompts before disabling an externally enabled MultiStar setting).</string>
     <string name="tip_overview_battery">Current battery percentage and charging source reported by Android BatteryManager.</string>
     <string name="tip_overview_protection">Status of Shizuku-managed battery protection limit (restores automatically on unplug or stop).</string>
-    <string name="tip_overview_spen">Connection status for Samsung S Pen Air Actions and the virtual system pointer.</string>
     <string name="tip_overview_shizuku">Status of Shizuku ADB shell (UID 2000) service providing non-root system control.</string>
     <string name="tip_overview_dex_web">Stream Wireless DeX or a virtual display to Chrome over your local network.</string>
     <string name="tip_overview_phone_mirror">Open the page for mirroring and controlling the phone from DeX.</string>
@@ -169,7 +167,6 @@
     <string name="bug_web_video_failed">DeX Web encountered a video streaming error.</string>
     <string name="bug_web_input_failed">DeX Web encountered an input handling error.</string>
     <string name="bug_screen_off_failed">Turning off the phone display during DeX encountered an error.</string>
-    <string name="bug_spen_waiting">The S Pen session is waiting for a pointer. Check the pen connection.</string>
     <string name="bug_charging_restore">Charging settings are still waiting to be restored.</string>
     <string name="bug_charging_failed">The charging log contains an error or permission denial.</string>
     <string name="bug_last_crash">Last app crash</string>

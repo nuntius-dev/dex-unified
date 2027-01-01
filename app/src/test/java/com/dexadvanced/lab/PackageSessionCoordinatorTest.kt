@@ -14,7 +14,7 @@ import java.util.concurrent.CancellationException
 
 class PackageSessionCoordinatorTest {
     private class FakeSessionHost(
-        var installed: MutableSet<String> = mutableSetOf("spen", "displaycontrol", "phonemirror"),
+        var installed: MutableSet<String> = mutableSetOf("cursorfx", "displaycontrol", "phonemirror"),
     ) : SessionHost {
         var pkg = ModuleRegistry.HOST
         var pending: PendingSession? = null
@@ -121,7 +121,7 @@ class PackageSessionCoordinatorTest {
         val host = FakeSessionHost()
         val change = PackageChange()
         val coordinator = PackageSessionCoordinator(change, sdkInt = 36)
-        val op = ModulePackageChange.Operation(ModulePackageChange.Action.REMOVE, "spen", "S Pen", "tok-1", stage = ModulePackageChange.Stage.COMMITTING)
+        val op = ModulePackageChange.Operation(ModulePackageChange.Action.REMOVE, "cursorfx", "CursorFX", "tok-1", stage = ModulePackageChange.Stage.COMMITTING)
         host.pending = PendingSession(101, op)
         host.sessions[101] = SessionSnapshot(101, host.pkg, isActive = false, isCommitted = true)
         host.confirmations[101] = "stale-confirm"
@@ -159,7 +159,7 @@ class PackageSessionCoordinatorTest {
         val host = FakeSessionHost()
         val change = PackageChange()
         val coordinator = PackageSessionCoordinator(change, sdkInt = 36)
-        val op = ModulePackageChange.Operation(ModulePackageChange.Action.REMOVE, "spen", "S Pen", "tok-committed", stage = ModulePackageChange.Stage.COMMITTING)
+        val op = ModulePackageChange.Operation(ModulePackageChange.Action.REMOVE, "cursorfx", "CursorFX", "tok-committed", stage = ModulePackageChange.Stage.COMMITTING)
         host.pending = PendingSession(301, op)
         host.sessions[301] = SessionSnapshot(301, host.pkg, isActive = true, isCommitted = true)
 
@@ -168,7 +168,7 @@ class PackageSessionCoordinatorTest {
         assertTrue(host.recommitted.isEmpty())
         assertEquals(ModulePackageChange.Stage.COMMITTING, coordinator.currentOperation.value?.stage)
         assertTrue(change.isActive)
-        assertTrue(change.isPreparingFor("spen"))
+        assertTrue(change.isPreparingFor("cursorfx"))
         assertFalse(change.isPreparingFor("displaycontrol"))
         assertTrue(coordinator.hasActiveCommittedSession(host, -1))
     }
@@ -192,7 +192,7 @@ class PackageSessionCoordinatorTest {
         val host = FakeSessionHost()
         val change = PackageChange()
         val coordinator = PackageSessionCoordinator(change, sdkInt = 36)
-        val op = ModulePackageChange.Operation(ModulePackageChange.Action.REMOVE, "spen", "S Pen", "tok-recommit-fail", stage = ModulePackageChange.Stage.COMMITTING)
+        val op = ModulePackageChange.Operation(ModulePackageChange.Action.REMOVE, "cursorfx", "CursorFX", "tok-recommit-fail", stage = ModulePackageChange.Stage.COMMITTING)
         host.pending = PendingSession(303, op)
         host.sessions[303] = SessionSnapshot(303, host.pkg, isActive = true, isCommitted = false)
         host.recommitError = SecurityException("Session cannot be committed")
@@ -212,9 +212,9 @@ class PackageSessionCoordinatorTest {
         val change = PackageChange()
         val coordinator = PackageSessionCoordinator(change, sdkInt = 36)
 
-        assertTrue(coordinator.begin(ModulePackageChange.Action.REMOVE, "spen", "S Pen", host))
+        assertTrue(coordinator.begin(ModulePackageChange.Action.REMOVE, "cursorfx", "CursorFX", host))
         coordinator.startCommit()
-        change.prepareForOwners(setOf("spen"), emptyList())
+        change.prepareForOwners(setOf("cursorfx"), emptyList())
         coordinator.submitting(host, 401)
         val token = coordinator.currentOperation.value!!.token
         // Session finished/disappeared in Android, callback never delivered
@@ -299,7 +299,7 @@ class PackageSessionCoordinatorTest {
         val host = FakeSessionHost()
         val change = PackageChange()
         val coordinator = PackageSessionCoordinator(change, sdkInt = 36)
-        assertTrue(coordinator.begin(ModulePackageChange.Action.INSTALL, "spen", "S Pen", host))
+        assertTrue(coordinator.begin(ModulePackageChange.Action.INSTALL, "cursorfx", "CursorFX", host))
         val op = coordinator.currentOperation.value!!
         coordinator.cancel(host, op.token)
         assertEquals(
@@ -312,9 +312,9 @@ class PackageSessionCoordinatorTest {
         val host = FakeSessionHost()
         val change = PackageChange()
         val coordinator = PackageSessionCoordinator(change, sdkInt = 36)
-        assertTrue(coordinator.begin(ModulePackageChange.Action.REMOVE, "spen", "S Pen", host))
+        assertTrue(coordinator.begin(ModulePackageChange.Action.REMOVE, "cursorfx", "CursorFX", host))
         coordinator.startCommit()
-        change.prepareForOwners(setOf("spen"), emptyList())
+        change.prepareForOwners(setOf("cursorfx"), emptyList())
         coordinator.submitting(host, 701)
         val op = coordinator.currentOperation.value!!
         host.sessions[701] = SessionSnapshot(701, host.pkg, isActive = true, isCommitted = true)
@@ -341,7 +341,7 @@ class PackageSessionCoordinatorTest {
         )
         assertEquals(
             setOf("phonemirror", "phone-screen"),
-            PackageSessionCoordinator.removalOwners("phonemirror", setOf("phonemirror", "spen")),
+            PackageSessionCoordinator.removalOwners("phonemirror", setOf("phonemirror", "cursorfx")),
         )
         assertEquals(
             setOf("displaycontrol", "phone-screen"),
@@ -353,7 +353,7 @@ class PackageSessionCoordinatorTest {
         val change = PackageChange()
         val resources = ResourceManager()
         val registry = RecoveryRegistry()
-        val host = FakeSessionHost(mutableSetOf("displaycontrol", "phonemirror", "spen"))
+        val host = FakeSessionHost(mutableSetOf("displaycontrol", "phonemirror", "cursorfx"))
         val coordinator = PackageSessionCoordinator(change, sdkInt = 36)
 
         var shizukuReady = false
@@ -361,7 +361,7 @@ class PackageSessionCoordinatorTest {
         var displayScalePending = true
 
         resources.acquire("phone-screen", setOf(ResourceCatalog.DISPLAY_PHONE_POWER))
-        resources.acquire("spen", setOf(ResourceCatalog.INPUT_VIRTUAL_MOUSE))
+        resources.acquire("cursorfx", setOf(ResourceCatalog.INPUT_VIRTUAL_MOUSE))
         registry.register(object : RecoveryRegistry.Provider {
             override fun moduleId() = "phone-screen"
             override fun canRecoverOnPackageChange() = true
@@ -388,7 +388,7 @@ class PackageSessionCoordinatorTest {
             }
         })
 
-        // 1. Remove displaycontrol while Shizuku is lost -> blocked, preserves journal & shared phone-screen & spen
+        // 1. Remove displaycontrol while Shizuku is lost -> blocked, preserves journal & shared phone-screen & cursorfx
         assertTrue(coordinator.begin(ModulePackageChange.Action.REMOVE, "displaycontrol", "Display", host))
         coordinator.startCommit()
         val ownersFirst = PackageSessionCoordinator.removalOwners("displaycontrol", host.installed)
@@ -405,9 +405,9 @@ class PackageSessionCoordinatorTest {
         assertTrue(displayScalePending)
         assertTrue(screenPowerPending)
         assertEquals("phone-screen", resources.ownerOf(ResourceCatalog.DISPLAY_PHONE_POWER))
-        assertEquals("spen", resources.ownerOf(ResourceCatalog.INPUT_VIRTUAL_MOUSE))
+        assertEquals("cursorfx", resources.ownerOf(ResourceCatalog.INPUT_VIRTUAL_MOUSE))
 
-        // 2. Shizuku reconnects -> retry displaycontrol removal -> succeeds, keeps shared phone-screen & spen
+        // 2. Shizuku reconnects -> retry displaycontrol removal -> succeeds, keeps shared phone-screen & cursorfx
         shizukuReady = true
         assertTrue(coordinator.begin(ModulePackageChange.Action.REMOVE, "displaycontrol", "Display", host))
         coordinator.startCommit()
@@ -420,7 +420,7 @@ class PackageSessionCoordinatorTest {
         assertFalse(displayScalePending)
         assertTrue(screenPowerPending)
         assertEquals("phone-screen", resources.ownerOf(ResourceCatalog.DISPLAY_PHONE_POWER))
-        assertEquals("spen", resources.ownerOf(ResourceCatalog.INPUT_VIRTUAL_MOUSE))
+        assertEquals("cursorfx", resources.ownerOf(ResourceCatalog.INPUT_VIRTUAL_MOUSE))
 
         // 3. Remove phonemirror (now last screen-power owner) -> cleans up shared phone-screen too
         assertTrue(coordinator.begin(ModulePackageChange.Action.REMOVE, "phonemirror", "PhoneMirror", host))
@@ -434,19 +434,19 @@ class PackageSessionCoordinatorTest {
         host.installed.remove("phonemirror")
         assertFalse(screenPowerPending)
         assertNull(resources.ownerOf(ResourceCatalog.DISPLAY_PHONE_POWER))
-        assertEquals("spen", resources.ownerOf(ResourceCatalog.INPUT_VIRTUAL_MOUSE))
+        assertEquals("cursorfx", resources.ownerOf(ResourceCatalog.INPUT_VIRTUAL_MOUSE))
 
-        // 4. Remove spen -> zero orphaned resources, journals, or active PackageChange
-        assertTrue(coordinator.begin(ModulePackageChange.Action.REMOVE, "spen", "S Pen", host))
+        // 4. Remove cursorfx -> zero orphaned resources, journals, or active PackageChange
+        assertTrue(coordinator.begin(ModulePackageChange.Action.REMOVE, "cursorfx", "CursorFX", host))
         coordinator.startCommit()
-        val ownersSpen = PackageSessionCoordinator.removalOwners("spen", host.installed)
+        val ownersSpen = PackageSessionCoordinator.removalOwners("cursorfx", host.installed)
         change.prepareForOwners(ownersSpen, listOf(PackageChange.Cleanup {
-            resources.release("spen")
+            resources.release("cursorfx")
             registry.prepareForOwners(null, ownersSpen)
         }))
         coordinator.submitting(host, 803)
         coordinator.finished(host, 803)
-        host.installed.remove("spen")
+        host.installed.remove("cursorfx")
 
         assertTrue(resources.snapshot().isEmpty())
         assertTrue(registry.inspectAll(null).isEmpty())
@@ -456,13 +456,13 @@ class PackageSessionCoordinatorTest {
     }
 
     @Test fun processKilledMidRemovalResumesCorrectlyThroughWaitingAndFinish() {
-        val host = FakeSessionHost(mutableSetOf("spen", "bypass"))
+        val host = FakeSessionHost(mutableSetOf("cursorfx", "bypass"))
         // Process 1 starts removal, cleans up, records COMMITTING, and commits session 901 before dying
         val change1 = PackageChange()
         val coord1 = PackageSessionCoordinator(change1, sdkInt = 36)
-        assertTrue(coord1.begin(ModulePackageChange.Action.REMOVE, "spen", "S Pen", host))
+        assertTrue(coord1.begin(ModulePackageChange.Action.REMOVE, "cursorfx", "CursorFX", host))
         coord1.startCommit()
-        change1.prepareForOwners(setOf("spen"), emptyList())
+        change1.prepareForOwners(setOf("cursorfx"), emptyList())
         coord1.submitting(host, 901)
         val token = coord1.currentOperation.value!!.token
         host.sessions[901] = SessionSnapshot(901, host.pkg, isActive = true, isCommitted = true)
@@ -474,7 +474,7 @@ class PackageSessionCoordinatorTest {
         // Must NOT recommit an already-committed session
         assertTrue(host.recommitted.isEmpty())
         assertTrue(change2.isActive)
-        assertTrue(change2.isPreparingFor("spen"))
+        assertTrue(change2.isPreparingFor("cursorfx"))
         assertFalse(change2.isPreparingFor("bypass"))
 
         // Android sends STATUS_PENDING_USER_ACTION -> WAITING
@@ -492,7 +492,7 @@ class PackageSessionCoordinatorTest {
         assertFalse(change3.isActive)
         assertNull(coord3.currentOperation.value)
         assertNull(host.pending)
-        assertEquals("spen", coord3.finishedRemovalId)
+        assertEquals("cursorfx", coord3.finishedRemovalId)
         assertEquals(1, coord3.revision)
         assertEquals(token, op2.token)
     }

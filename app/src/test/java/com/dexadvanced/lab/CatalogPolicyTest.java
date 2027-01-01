@@ -7,9 +7,9 @@ import static org.junit.Assert.*;
 
 public class CatalogPolicyTest {
     @Test public void pairedUpdateOnlyOpensAndPinsANewSplit() {
-        assertNull(CatalogPolicy.newSplitToOpen(Set.of("spen"), "spen"));
-        assertNull(CatalogPolicy.newSplitToOpen(Set.of("spen"), null));
-        assertEquals("dexweb", CatalogPolicy.newSplitToOpen(Set.of("spen"), "dexweb"));
+        assertNull(CatalogPolicy.newSplitToOpen(Set.of("dexweb"), "dexweb"));
+        assertNull(CatalogPolicy.newSplitToOpen(Set.of("dexweb"), null));
+        assertEquals("dexweb", CatalogPolicy.newSplitToOpen(Set.of("camera"), "dexweb"));
     }
     private static final String BUILD = "a".repeat(40) + "-123-1";
     private static final String DIGEST = "b".repeat(64);
@@ -55,15 +55,15 @@ public class CatalogPolicyTest {
     }
 
     @Test public void aDowngradeOnAnyRetainedSplitBlocksTheUpdateEvenWithExperimentalMode() {
-        var installed = Map.of("spen", rc("1.0.0-rc4"), "dexweb", rc("1.0.0-rc3"));
-        var target = Map.of("spen", rc("1.0.0-rc3"), "dexweb", rc("1.0.0-rc4"), "bypass", rc("1.0.0-rc4"));
-        assertEquals(new CatalogPolicy.BlockedReplacement("spen", CatalogPolicy.ReplacementProblem.DOWNGRADE),
+        var installed = Map.of("camera", rc("1.0.0-rc4"), "dexweb", rc("1.0.0-rc3"));
+        var target = Map.of("camera", rc("1.0.0-rc3"), "dexweb", rc("1.0.0-rc4"), "bypass", rc("1.0.0-rc4"));
+        assertEquals(new CatalogPolicy.BlockedReplacement("camera", CatalogPolicy.ReplacementProblem.DOWNGRADE),
                 CatalogPolicy.blockedReplacement(installed.keySet(), installed::get, target::get, true));
     }
 
     @Test public void unchangedAndNewerRetainedSplitsCanBeReplacedTogether() {
-        var installed = Map.of("spen", rc("1.0.0-rc4"), "dexweb", rc("1.0.0-rc3"));
-        var target = Map.of("spen", rc("1.0.0-rc.4+rebuild"), "dexweb",
+        var installed = Map.of("camera", rc("1.0.0-rc4"), "dexweb", rc("1.0.0-rc3"));
+        var target = Map.of("camera", rc("1.0.0-rc.4+rebuild"), "dexweb",
                 new CatalogPolicy.ModuleRevision("1.0.0", ModuleReleaseState.STABLE));
         assertNull(CatalogPolicy.blockedReplacement(installed.keySet(), installed::get, target::get, false));
     }
@@ -71,15 +71,15 @@ public class CatalogPolicyTest {
     @Test public void aNewerPreviewOfAnInstalledStableSplitStillRequiresOptIn() {
         var stable = new CatalogPolicy.ModuleRevision("1.0.0", ModuleReleaseState.STABLE);
         var preview = rc("1.1.0-rc1");
-        assertEquals(new CatalogPolicy.BlockedReplacement("spen", CatalogPolicy.ReplacementProblem.STABLE_TO_PREVIEW),
-                CatalogPolicy.blockedReplacement(Set.of("spen"), id -> stable, id -> preview, false));
-        assertNull(CatalogPolicy.blockedReplacement(Set.of("spen"), id -> stable, id -> preview, true));
+        assertEquals(new CatalogPolicy.BlockedReplacement("camera", CatalogPolicy.ReplacementProblem.STABLE_TO_PREVIEW),
+                CatalogPolicy.blockedReplacement(Set.of("camera"), id -> stable, id -> preview, false));
+        assertNull(CatalogPolicy.blockedReplacement(Set.of("camera"), id -> stable, id -> preview, true));
     }
 
     @Test public void cannotReplaceAnInstalledSplitWhoseVersionCannotBeVerified() {
-        var blocked = new CatalogPolicy.BlockedReplacement("spen", CatalogPolicy.ReplacementProblem.UNKNOWN_VERSION);
-        assertEquals(blocked, CatalogPolicy.blockedReplacement(Set.of("spen"), id -> null, id -> rc("1.0.0-rc4"), false));
-        assertEquals(blocked, CatalogPolicy.blockedReplacement(Set.of("spen"), id -> rc("1.0.0-rc4"), id -> rc("unknown"), false));
+        var blocked = new CatalogPolicy.BlockedReplacement("camera", CatalogPolicy.ReplacementProblem.UNKNOWN_VERSION);
+        assertEquals(blocked, CatalogPolicy.blockedReplacement(Set.of("camera"), id -> null, id -> rc("1.0.0-rc4"), false));
+        assertEquals(blocked, CatalogPolicy.blockedReplacement(Set.of("camera"), id -> rc("1.0.0-rc4"), id -> rc("unknown"), false));
     }
 
     private static CatalogPolicy.ModuleRevision rc(String version) {

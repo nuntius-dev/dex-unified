@@ -52,7 +52,7 @@ class LegacyUpgradeMigrationTest {
         assertEquals(6, LegacyUpgradeMigration.missingModules(emptySet()).size)
         assertTrue(LegacyUpgradeMigration.isPending(context, setOf("bypass", "displaycontrol")))
         assertEquals(
-            listOf("phonemirror", "multimonitor", "dexweb", "spen"),
+            listOf("phonemirror", "multimonitor", "dexweb"),
             LegacyUpgradeMigration.missingModules(setOf("bypass", "displaycontrol")),
         )
 

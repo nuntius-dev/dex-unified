@@ -27,7 +27,6 @@ internal enum class ModuleCategory(@StringRes val titleRes: Int) {
         fun of(specId: String): ModuleCategory = when (specId) {
             "displaycontrol", "phonemirror", "multimonitor", "dexweb", "displayinventory" -> DISPLAY
             "bypass", "batterymonitor" -> BATTERY
-            "spen" -> PEN
             "camera" -> OTHER
             else -> OTHER
         }

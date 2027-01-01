@@ -2,7 +2,6 @@
 <resources>
     <string name="nav_overview">Tổng quan</string>
     <string name="nav_display">Màn hình</string>
-    <string name="nav_spen">S Pen</string>
     <string name="nav_dex_web">DeX Web</string>
     <string name="nav_phone_mirror">PhoneMirror</string>
     <string name="nav_camera">Camera Viewer</string>
@@ -136,7 +135,6 @@
     <string name="tip_overview_toggle_hr">Bật/tắt nhanh chế độ High Refresh cho màn hình ngoài DeX (hỏi xác nhận nếu tắt cấu hình bật từ MultiStar).</string>
     <string name="tip_overview_battery">Mức pin hiện tại và trạng thái nguồn sạc đo từ Android BatteryManager.</string>
     <string name="tip_overview_protection">Trạng thái giới hạn sạc bảo vệ pin đang chạy qua Shizuku (tự hoàn nguyên khi ngắt cáp hoặc dừng).</string>
-    <string name="tip_overview_spen">Trạng thái kết nối Samsung S Pen Air Actions và con trỏ chuột ảo hệ thống.</string>
     <string name="tip_overview_shizuku">Trạng thái dịch vụ Shizuku ADB shell (UID 2000) cấp quyền hệ thống không cần root.</string>
     <string name="tip_overview_dex_web">Phát Wireless DeX hoặc màn hình ảo qua trình duyệt Chrome trên mạng LAN.</string>
     <string name="tip_overview_phone_mirror">Mở trang phản chiếu và điều khiển màn hình điện thoại từ DeX.</string>
@@ -169,7 +167,6 @@
     <string name="bug_web_video_failed">DeX Web gặp lỗi ở luồng truyền hình ảnh.</string>
     <string name="bug_web_input_failed">DeX Web gặp lỗi khi xử lý thao tác điều khiển.</string>
     <string name="bug_screen_off_failed">Tắt màn hình điện thoại trong phiên DeX gặp lỗi.</string>
-    <string name="bug_spen_waiting">Phiên S Pen đang chờ con trỏ. Kiểm tra kết nối bút.</string>
     <string name="bug_charging_restore">Cấu hình sạc vẫn đang chờ khôi phục.</string>
     <string name="bug_charging_failed">Nhật ký sạc có lỗi hoặc thao tác bị từ chối quyền.</string>
     <string name="bug_last_crash">Lần ứng dụng bị văng gần nhất</string>

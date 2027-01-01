@@ -1,14 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ $# -lt 2 || $# -gt 3 ]]; then
-  echo "Usage: $0 OWNER/REPO KEYSTORE [SPEN_LIBS_DIRECTORY]" >&2
+if [[ $# -ne 2 ]]; then
+  echo "Usage: $0 OWNER/REPO KEYSTORE" >&2
   exit 2
 fi
 
 repo="$1"
 keystore="$2"
-spen_libs="${3:-}"
 test -r "$keystore"
 gh api "repos/$repo/actions/secrets/public-key" --silent
 
@@ -20,12 +19,6 @@ printf '\n'
 key_password="${key_password:-$store_password}"
 [[ -n "$key_alias" && -n "$store_password" ]]
 
-if [[ -n "$spen_libs" ]]; then
-  temp="$(mktemp -d)"
-  trap 'rm -rf "$temp"' EXIT
-  zip -j -q "$temp/spen.zip" "$spen_libs/sdk-v1.0.0.jar" "$spen_libs/spenremote-v1.0.1.jar"
-  base64 < "$temp/spen.zip" | tr -d '\n' | gh secret set SPEN_SDK_BASE64 --repo "$repo"
-fi
 
 base64 < "$keystore" | tr -d '\n' | gh secret set ANDROID_KEYSTORE_BASE64 --repo "$repo"
 printf '%s' "$store_password" | gh secret set ANDROID_KEYSTORE_PASSWORD --repo "$repo"

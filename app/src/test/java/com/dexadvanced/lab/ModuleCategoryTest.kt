@@ -15,7 +15,6 @@ class ModuleCategoryTest {
             "displayinventory" to ModuleCategory.DISPLAY,
             "bypass" to ModuleCategory.BATTERY,
             "batterymonitor" to ModuleCategory.BATTERY,
-            "spen" to ModuleCategory.PEN,
             "camera" to ModuleCategory.OTHER,
         )
         for ((id, category) in expected) {

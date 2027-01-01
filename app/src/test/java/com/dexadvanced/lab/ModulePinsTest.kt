@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class ModulePinsTest {
-    private val pins = listOf("displaycontrol", "bypass", "dexweb", "spen")
+    private val pins = listOf("displaycontrol", "bypass", "dexweb", "cursorfx")
 
     @Test fun newlyInstalledModulesAreAppendedInInstallationOrder() {
         val firstInstall = ModulePins.append(pins, "multimonitor")
@@ -18,12 +18,12 @@ class ModulePinsTest {
 
     @Test fun movesPinnedModuleInEitherDirection() {
         assertEquals(
-            listOf("bypass", "dexweb", "spen", "displaycontrol"),
-            ModulePins.reorder(pins, "displaycontrol", "spen"),
+            listOf("bypass", "dexweb", "cursorfx", "displaycontrol"),
+            ModulePins.reorder(pins, "displaycontrol", "cursorfx"),
         )
         assertEquals(
-            listOf("spen", "displaycontrol", "bypass", "dexweb"),
-            ModulePins.reorder(pins, "spen", "displaycontrol"),
+            listOf("cursorfx", "displaycontrol", "bypass", "dexweb"),
+            ModulePins.reorder(pins, "cursorfx", "displaycontrol"),
         )
     }
 
@@ -31,6 +31,6 @@ class ModulePinsTest {
         assertEquals(pins, ModulePins.reorder(pins, "overview", "bypass"))
         assertEquals(pins, ModulePins.reorder(pins, "dexweb", "overview"))
         assertEquals(pins, ModulePins.reorder(pins, "dexweb", "modules"))
-        assertEquals(pins, ModulePins.reorder(pins, "settings", "spen"))
+        assertEquals(pins, ModulePins.reorder(pins, "settings", "cursorfx"))
     }
 }

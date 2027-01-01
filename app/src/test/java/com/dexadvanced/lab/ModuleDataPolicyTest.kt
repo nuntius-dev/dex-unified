@@ -30,7 +30,6 @@ class ModuleDataPolicyTest {
     fun otherModulesMapStrictlyToTheirOwnPreferences() {
         assertEquals(listOf("charging_preferences"), ModuleDataPolicy.ownedPrefsToClear("bypass", emptySet()))
         assertEquals(listOf("dev.dexweb.MainActivity"), ModuleDataPolicy.ownedPrefsToClear("dexweb", emptySet()))
-        assertEquals(listOf("mouse"), ModuleDataPolicy.ownedPrefsToClear("spen", emptySet()))
         assertEquals(listOf("camera_viewer_prefs"), ModuleDataPolicy.ownedPrefsToClear("camera", emptySet()))
         assertEquals(emptyList<String>(), ModuleDataPolicy.ownedPrefsToClear("unknown_module", emptySet()))
     }
