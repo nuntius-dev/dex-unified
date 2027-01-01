@@ -10,7 +10,7 @@
     <string name="innerdesk_manage_shizuku">Gestionar Shizuku</string>
     <string name="innerdesk_accessibility_on">Accesibilidad activada</string>
     <string name="innerdesk_accessibility_off">Accesibilidad desactivada: necesaria para el escritorio a pantalla completa</string>
-    <string name="innerdesk_open_accessibility">Abrir ajustes de Accesibilidad</string>
+    <string name="innerdesk_open_accessibility">Ajustes</string>
     <string name="innerdesk_device_supported">Dispositivo compatible: %1$s</string>
     <string name="innerdesk_device_unsupported">Requiere Samsung One UI 8+ (SDK 36+) o Pixel (SDK 36+)</string>
     <string name="innerdesk_start">Iniciar escritorio</string>

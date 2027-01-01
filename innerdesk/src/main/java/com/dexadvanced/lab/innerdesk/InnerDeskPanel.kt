@@ -220,7 +220,7 @@ class InnerDeskPanel(private val host: HostContext) {
                 )
             }
 
-            if (state.error.isNotBlank() || !support.supported || shizuku != ShizukuStatus.READY || !accessibilityOn) {
+            if (!support.supported || shizuku != ShizukuStatus.READY || !accessibilityOn) {
                 Text(
                     stringResource(R.string.innerdesk_need_both),
                     style = MaterialTheme.typography.bodySmall,
