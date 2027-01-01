@@ -28,6 +28,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -231,7 +232,10 @@ internal fun DexApp(
     }
 
     MaterialTheme(colorScheme = colors) {
-        CompositionLocalProvider(LocalTutorialTargets provides TutorialTargets(activeStep?.anchor, anchorUpdate)) {
+        CompositionLocalProvider(
+            LocalContentColor provides colors.onSurface,
+            LocalTutorialTargets provides TutorialTargets(activeStep?.anchor, anchorUpdate),
+        ) {
         BoxWithConstraints(Modifier.fillMaxSize().background(colors.background)) {
             val left = when (appearance.menu) {
                 MenuPosition.AUTO -> maxWidth >= 840.dp

@@ -117,11 +117,16 @@ internal fun ModuleCenterPage(
         )
 
         if (!hasCatalog) {
-            Text(stringResource(R.string.module_no_catalog), style = MaterialTheme.typography.bodySmall)
+            Text(
+                stringResource(R.string.module_no_catalog),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         } else if (catalogError || catalogLoading) {
             Text(
                 stringResource(if (catalogLoading) R.string.module_catalog_loading else R.string.module_catalog_unavailable),
                 style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (catalogError) OutlinedButton(enabled = !catalogLoading, onClick = {
                 catalogLoading = true
