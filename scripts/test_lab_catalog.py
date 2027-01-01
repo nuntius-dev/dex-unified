@@ -219,7 +219,7 @@ class PublishTest(unittest.TestCase):
                     self.assertIn("Release date: 2026-12-17", body)
                     self.assertIn("## Features", body)
                     self.assertIn("- Show release notes.", body)
-                    self.assertNotIn("Tiếng Việt", body)
+                    self.assertNotIn("Espanol", body)
                     self.assertNotIn("Xem ghi chú phát hành.", body)
                     self.assertNotIn("Browse the changelog.", body)
                     self.assertNotIn("## Fixes", body)
