@@ -59,7 +59,7 @@ class DualChannelOtaTest {
             releaseState = "stable",
             sha256 = stableApkHash,
             noteEn = "Stable 0.2.3 fix",
-            noteEs = "Bản ổn định 0.2.3",
+            noteEs = "Stable 0.2.3 release",
         )
         val devJson = moduleEntryJson(
             id = "dexwallpaper",
@@ -67,7 +67,7 @@ class DualChannelOtaTest {
             releaseState = "dev",
             sha256 = devApkHash,
             noteEn = "DEV1 watchdog & compat",
-            noteEs = "DEV1 watchdog & tương thích",
+            noteEs = "DEV1 watchdog & compatibility",
         )
         val spec = ModuleRegistry.fromSplitContract(stableJson)
         val baseline = buildCatalog(signer, JSONArray().put(stableJson))
@@ -234,7 +234,7 @@ class DualChannelOtaTest {
         releaseState: String,
         sha256: String,
         noteEn: String = "Fix $version",
-        noteEs: String = "Sửa lỗi $version",
+        noteEs: String = "Fix $version",
     ): JSONObject = JSONObject()
         .put("id", id)
         .put("title", id)
@@ -261,7 +261,7 @@ class DualChannelOtaTest {
                     "translations",
                     JSONObject()
                         .put("en", JSONObject().put("features", JSONArray()).put("fixes", JSONArray().put(noteEn)).put("improvements", JSONArray()))
-                        .put("vi", JSONObject().put("features", JSONArray()).put("fixes", JSONArray().put(noteEs)).put("improvements", JSONArray())),
+                        .put("es", JSONObject().put("features", JSONArray()).put("fixes", JSONArray().put(noteEs)).put("improvements", JSONArray())),
                 ),
         )
 
