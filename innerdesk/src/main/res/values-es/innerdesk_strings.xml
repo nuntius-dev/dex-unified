@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="es">
+    <string name="innerdesk_dist_title">InnerDesk</string>
+    <string name="innerdesk_accessibility_description">Se usa únicamente para mostrar el escritorio virtual a pantalla completa y sus controles de trackpad en este dispositivo. No se envía ninguna entrada ni contenido de pantalla a ningún servidor.</string>
+    <string name="innerdesk_title">Escritorio virtual InnerDesk</string>
+    <string name="innerdesk_credit">Basado en InnerDesk (Alexandru, AGPL-3.0-o-posterior)</string>
+    <string name="innerdesk_credit_url">https://github.com/zanderp/inner-desk</string>
+    <string name="innerdesk_shizuku_ready">Shizuku listo (shell ADB UID 2000)</string>
+    <string name="innerdesk_shizuku_not_ready">Shizuku no está listo (requiere shell ADB UID 2000)</string>
+    <string name="innerdesk_manage_shizuku">Gestionar Shizuku</string>
+    <string name="innerdesk_accessibility_on">Accesibilidad activada</string>
+    <string name="innerdesk_accessibility_off">Accesibilidad desactivada: necesaria para el escritorio a pantalla completa</string>
+    <string name="innerdesk_open_accessibility">Abrir ajustes de Accesibilidad</string>
+    <string name="innerdesk_device_supported">Dispositivo compatible: %1$s</string>
+    <string name="innerdesk_device_unsupported">Requiere Samsung One UI 8+ (SDK 36+) o Pixel (SDK 36+)</string>
+    <string name="innerdesk_start">Iniciar escritorio</string>
+    <string name="innerdesk_stop">Cerrar escritorio</string>
+    <string name="innerdesk_status_idle">Escritorio detenido</string>
+    <string name="innerdesk_status_starting">Iniciando escritorio…</string>
+    <string name="innerdesk_status_running">Escritorio en ejecución · %1$d × %2$d · %3$d ppp</string>
+    <string name="innerdesk_status_error">No se pudo iniciar el escritorio: %1$s</string>
+    <string name="innerdesk_need_both">Concede acceso a Shizuku y activa Accesibilidad antes de iniciar el escritorio.</string>
+    <string name="innerdesk_trackpad_hint">Trackpad: mueve para apuntar, toca para hacer clic, desliza con dos dedos para desplazarte</string>
+    <string name="innerdesk_overlay_hint">Toca la flecha lateral para mostrar los controles del escritorio.</string>
+    <string name="innerdesk_overlay_close">Cerrar escritorio</string>
+    <string name="innerdesk_overlay_settings">Ajustes del escritorio</string>
+    <string name="innerdesk_notif_title">Sesión de escritorio InnerDesk</string>
+    <string name="innerdesk_notif_body">El escritorio virtual está en ejecución · toca para volver a DeX Unified</string>
+    <string name="innerdesk_service_name">Escritorio InnerDesk</string>
+</resources>

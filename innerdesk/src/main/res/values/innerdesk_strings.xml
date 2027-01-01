@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="innerdesk_dist_title">InnerDesk</string>
+    <string name="innerdesk_accessibility_description">Used only to show the full-screen virtual desktop and its trackpad controls on this device. No input or screen content is sent anywhere.</string>
+    <string name="innerdesk_title">InnerDesk virtual desktop</string>
+    <string name="innerdesk_credit">Based on InnerDesk (Alexandru, AGPL-3.0-or-later)</string>
+    <string name="innerdesk_credit_url">https://github.com/zanderp/inner-desk</string>
+    <string name="innerdesk_shizuku_ready">Shizuku ready (ADB shell UID 2000)</string>
+    <string name="innerdesk_shizuku_not_ready">Shizuku is not ready (requires ADB shell UID 2000)</string>
+    <string name="innerdesk_manage_shizuku">Manage Shizuku</string>
+    <string name="innerdesk_accessibility_on">Accessibility enabled</string>
+    <string name="innerdesk_accessibility_off">Accessibility disabled — required for full-screen desktop</string>
+    <string name="innerdesk_open_accessibility">Open Accessibility settings</string>
+    <string name="innerdesk_device_supported">Supported device: %1$s</string>
+    <string name="innerdesk_device_unsupported">Requires Samsung One UI 8+ (SDK 36+) or Pixel (SDK 36+)</string>
+    <string name="innerdesk_start">Start desktop</string>
+    <string name="innerdesk_stop">Close desktop</string>
+    <string name="innerdesk_status_idle">Desktop stopped</string>
+    <string name="innerdesk_status_starting">Starting desktop…</string>
+    <string name="innerdesk_status_running">Desktop running · %1$d × %2$d · %3$d dpi</string>
+    <string name="innerdesk_status_error">Could not start desktop: %1$s</string>
+    <string name="innerdesk_need_both">Grant Shizuku access and enable Accessibility before starting the desktop.</string>
+    <string name="innerdesk_trackpad_hint">Trackpad: move to point, tap to click, two-finger scroll</string>
+    <string name="innerdesk_overlay_hint">Tap the side arrow to reveal desktop controls.</string>
+    <string name="innerdesk_overlay_close">Close desktop</string>
+    <string name="innerdesk_overlay_settings">Desktop settings</string>
+    <string name="innerdesk_notif_title">InnerDesk desktop session</string>
+    <string name="innerdesk_notif_body">Virtual desktop is running · tap to return to DeX Unified</string>
+    <string name="innerdesk_service_name">InnerDesk desktop</string>
+</resources>

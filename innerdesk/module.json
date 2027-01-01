@@ -1,0 +1,41 @@
+{
+  "id": "innerdesk",
+  "title": "InnerDesk",
+  "titleTranslations": {
+    "en": "InnerDesk",
+    "es": "InnerDesk"
+  },
+  "version": "0.1.0-dev.1",
+  "releaseState": "dev",
+  "distributionApproved": true,
+  "description": "Run the Samsung One UI 8 or Pixel Android 16 desktop on this phone screen, with trackpad control.",
+  "descriptionTranslations": {
+    "en": "Run the Samsung One UI 8 or Pixel Android 16 desktop on this phone screen, with trackpad control.",
+    "es": "Ejecuta el escritorio de Samsung One UI 8 o Pixel Android 16 en la pantalla del teléfono, con control de trackpad."
+  },
+  "category": "display",
+  "entryClass": "com.dexadvanced.lab.innerdesk.InnerDeskFeatureEntry",
+  "resources": ["innerdesk.virtual_desktop"],
+  "permissions": [
+    "ACCESSIBILITY_SERVICE",
+    "SYSTEM_ALERT_WINDOW",
+    "POST_NOTIFICATIONS",
+    "FOREGROUND_SERVICE_SPECIAL_USE",
+    "WAKE_LOCK",
+    "REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
+  ],
+  "capabilities": ["innerdesk.virtual_desktop", "innerdesk.trackpad"],
+  "minSdk": 31,
+  "minCoreApiVersion": 2,
+  "requiredCapabilities": {
+    "shizuku": 1,
+    "display.virtual": 1,
+    "input.injection": 1,
+    "input.virtual_mouse": 1,
+    "overlay": 1,
+    "permissions": 1,
+    "notifications": 1,
+    "resources": 2,
+    "diagnostics": 1
+  }
+}
