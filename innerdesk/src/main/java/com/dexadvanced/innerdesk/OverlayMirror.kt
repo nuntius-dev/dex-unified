@@ -19,6 +19,8 @@ import android.view.SurfaceView
 import com.dexadvanced.shizuku.ShizukuAccess
 import com.dexadvanced.shizuku.ShizukuStatus
 import rikka.shizuku.Shizuku
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /** Client for [InnerDeskMirrorService], hosted in Shizuku's shell UID 2000 process. */
 object OverlayMirror {
@@ -31,6 +33,8 @@ object OverlayMirror {
     private var connection: ServiceConnection? = null
     @Volatile private var service: IInnerDeskMirror? = null
     @Volatile private var binding = false
+    @Volatile private var bindLatch: CountDownLatch? = null
+    @Volatile private var lastBindResult: String? = null
     private var pendingStart: PendingMirror? = null
 
     var onDisconnected: (() -> Unit)? = null
@@ -52,9 +56,31 @@ object OverlayMirror {
     fun ensureBound(context: Context): String {
         if (ShizukuAccess.status() != ShizukuStatus.READY) return "shizuku not ready"
         val current = getService()
-        if (current != null) return "already bound"
-        if (binding) return "binding"
-        return bind(context)
+        if (current != null) {
+            val uid = safePing()
+            if (uid != 2000) return "bind failed: Shizuku UserService UID $uid (requires 2000)"
+            return "already bound"
+        }
+        if (!binding) {
+            val started = bind(context)
+            if (started != "binding") return started
+        }
+        val latch = bindLatch ?: return "bind failed: no pending UserService binding"
+        val connected = try {
+            latch.await(5, TimeUnit.SECONDS)
+        } catch (e: InterruptedException) {
+            Thread.currentThread().interrupt()
+            false
+        }
+        val bound = getService()
+        if (!connected || bound == null) {
+            val error = lastBindResult
+            return if (!error.isNullOrBlank() && error.startsWith("bind failed")) error
+            else "bind failed: timeout waiting for Shizuku UserService"
+        }
+        val uid = safePing()
+        if (uid != 2000) return "bind failed: Shizuku UserService UID $uid (requires 2000)"
+        return "bound uid=$uid"
     }
 
     fun start(context: Context, displayId: Int, surfaceView: SurfaceView, dpi: Int): String {
@@ -79,10 +105,15 @@ object OverlayMirror {
             PROCESS_SUFFIX,
             VERSION,
         )
+        val latch = CountDownLatch(1)
+        bindLatch = latch
+        lastBindResult = "bind failed: timeout waiting for Shizuku UserService"
         val conn = object : ServiceConnection {
             override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
                 if (binder == null) {
                     binding = false
+                    lastBindResult = "bind failed: connected with null binder"
+                    latch.countDown()
                     report("Mirror: connected with null binder")
                     return
                 }
@@ -100,9 +131,13 @@ object OverlayMirror {
                 } catch (_: Exception) {}
                 service = IInnerDeskMirror.Stub.asInterface(binder)
                 binding = false
+                val uid = safePing()
+                lastBindResult = if (uid == 2000) "bound uid=$uid"
+                    else "bind failed: Shizuku UserService UID $uid (requires 2000)"
+                latch.countDown()
                 val pending = pendingStart
                 pendingStart = null
-                report("Mirror: service connected (uid=${safePing()})")
+                report("Mirror: service connected (uid=$uid)")
                 if (pending != null) {
                     val mirror = getService()
                     if (mirror != null) {
@@ -115,6 +150,8 @@ object OverlayMirror {
             override fun onServiceDisconnected(name: ComponentName?) {
                 service = null
                 binding = false
+                lastBindResult = "bind failed: service disconnected"
+                latch.countDown()
                 connection = null
                 serviceArgs = null
                 report("Mirror: service disconnected")
@@ -131,6 +168,8 @@ object OverlayMirror {
             binding = false
             connection = null
             serviceArgs = null
+            lastBindResult = "bind failed: ${e.message}"
+            latch.countDown()
             "bind failed: ${e.message}"
         }
     }

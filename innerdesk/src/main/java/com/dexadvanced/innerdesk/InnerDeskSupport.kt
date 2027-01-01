@@ -117,11 +117,26 @@ object InnerDeskSupport {
             InnerDeskShell.settingsPutGlobal("force_resizable_activities", "1")
             InnerDeskShell.settingsPutGlobal("enable_non_resizable_multi_window", "1")
         }
+        InnerDeskShell.settingsPutGlobal("overlay_display_devices", "none")
     }
 
     fun startAsExternalMonitor(spec: String, kind: DesktopKind) {
         setDesktopFlags(kind)
-        InnerDeskShell.settingsPutGlobal("overlay_display_devices", spec)
+        InnerDeskShell.settingsPutGlobal("overlay_display_devices", "none")
+        InnerDeskShell.settingsDeleteGlobal("overlay_display_devices")
+        val putOut = InnerDeskShell.settingsPutGlobal("overlay_display_devices", spec)
+        var got = InnerDeskShell.settingsGetGlobal("overlay_display_devices").trim()
+        var attempts = 0
+        while (got != spec && attempts < 5) {
+            Thread.sleep(100)
+            got = InnerDeskShell.settingsGetGlobal("overlay_display_devices").trim()
+            attempts++
+        }
+        if (got != spec) {
+            throw IllegalStateException(
+                "overlay_display_devices mismatch: expected=$spec got=$got output=${putOut.take(200)}",
+            )
+        }
     }
 
     fun clearSession() {
@@ -175,16 +190,16 @@ object InnerDeskSupport {
             } catch (_: Exception) {
             }
         }.distinctBy { it.displayId }
-        val others = all.filter { it.displayId != Display.DEFAULT_DISPLAY }
-        val named = others.filter { it.name.contains("overlay", true) }
-        val pool = named.ifEmpty { others.filter { it.displayId != 1 } }
+        val named = all.filter {
+            it.displayId != Display.DEFAULT_DISPLAY && it.name.contains("overlay", ignoreCase = true)
+        }
         if (preferW > 0 && preferH > 0) {
-            pool.firstOrNull { it.width == preferW && it.height == preferH }?.displayId
-                ?: pool.firstOrNull { it.width == preferH && it.height == preferW }?.displayId
+            named.firstOrNull { it.width == preferW && it.height == preferH }?.displayId
+                ?: named.firstOrNull { it.width == preferH && it.height == preferW }?.displayId
         } else {
             null
         }?.let { return it }
-        return named.firstOrNull()?.displayId ?: pool.firstOrNull()?.displayId
+        return named.firstOrNull()?.displayId
     }
 
     private fun sdkRelease(): String =

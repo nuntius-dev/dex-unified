@@ -19,6 +19,12 @@ interface IInnerDeskMirror {
     oneway void injectKey(int displayId, int action, int keyCode);
     oneway void injectText(int displayId, String text);
     String setDisplayImePolicy(int displayId, int policy);
+    String getSetting(String namespace, String key);
+    String putSetting(String namespace, String key, String value);
+    String deleteSetting(String namespace, String key);
+    String amBroadcast(String action);
+    String startFlexService();
+    String startFlexActivity();
     int ping();
     void stopMirror();
     void destroy();

@@ -17,6 +17,7 @@ import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.Surface
 import android.view.SurfaceControl
+import com.chargingdisplay.test.runAdbCommand
 import java.lang.reflect.Proxy
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -784,6 +785,65 @@ class InnerDeskMirrorService : IInnerDeskMirror.Stub() {
             return Regex("(\\d{10,})").find(output)?.groupValues?.get(1)
         } catch (_: Exception) {}
         return null
+    }
+
+    override fun getSetting(namespace: String, key: String): String = shellOp {
+        InnerDeskShellPolicy.requireKey(namespace, key)
+        runShell(settingsArgs("get", namespace, key, null))
+    }
+
+    override fun putSetting(namespace: String, key: String, value: String): String = shellOp {
+        InnerDeskShellPolicy.requirePut(namespace, key, value)
+        runShell(settingsArgs("put", namespace, key, value))
+    }
+
+    override fun deleteSetting(namespace: String, key: String): String = shellOp {
+        InnerDeskShellPolicy.requireKey(namespace, key)
+        runShell(settingsArgs("delete", namespace, key, null))
+    }
+
+    override fun amBroadcast(action: String): String = shellOp {
+        InnerDeskShellPolicy.requireAction(action)
+        runShell(listOf("/system/bin/am", "broadcast", "-a", action))
+    }
+
+    override fun startFlexService(): String = shellOp {
+        runShell(listOf("/system/bin/am", "startservice", "-n", InnerDeskShellPolicy.FLEX_SERVICE))
+    }
+
+    override fun startFlexActivity(): String = shellOp {
+        runShell(listOf(
+            "/system/bin/am", "start", "--user", "0", "--display", "0",
+            "-f", "0x14a41000", "-n", InnerDeskShellPolicy.FLEX_ACTIVITY,
+        ))
+    }
+
+    private fun shellOp(block: () -> String): String {
+        return try {
+            if (Process.myUid() != 2000) {
+                throw SecurityException("InnerDesk shell requires Shizuku UID 2000 (uid=${Process.myUid()})")
+            }
+            "OK: " + block()
+        } catch (e: Exception) {
+            "ERR: " + (e.message ?: e.javaClass.simpleName)
+        }
+    }
+
+    private fun runShell(args: List<String>): String {
+        val result = runAdbCommand(args)
+        if (result.denied) {
+            throw SecurityException(result.output.ifBlank { "Permission denied" }.take(300))
+        }
+        check(result.code == 0) {
+            "exit=${result.code} ${result.output.take(300)}".trim()
+        }
+        return result.output
+    }
+
+    private fun settingsArgs(op: String, namespace: String, key: String, value: String?): List<String> {
+        val args = mutableListOf("/system/bin/settings", "--user", "0", op, namespace, key)
+        if (value != null) args.add(value)
+        return args
     }
 
     override fun ping(): Int = Process.myUid()
