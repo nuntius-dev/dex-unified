@@ -22,9 +22,9 @@ class AppLanguageTest {
 
         val localized = AppLocales.localizedContext(app)
         assertEquals("es", AppLocales.currentTag(app))
-        assertEquals("Language", localized.getString(R.string.app_language))
+        assertEquals("Idioma", localized.getString(R.string.app_language))
         assertEquals(
-            "DeX Advanced activity",
+            "Actividad de DeX Advanced",
             localized.getString(com.dexadvanced.notifications.R.string.dex_activity_channel),
         )
     }
@@ -38,8 +38,8 @@ class AppLanguageTest {
 
         AppLocales.apply(app, "", null)
         assertEquals("", AppLocales.currentTag(app))
-        // With empty tag and es-rES qualifier, system locale resolves to Spanish resources (copied from English base).
-        assertEquals("Language", AppLocales.localizedContext(app).getString(R.string.app_language))
+        // With empty tag and es-rES qualifier, system locale resolves to Spanish resources.
+        assertEquals("Idioma", AppLocales.localizedContext(app).getString(R.string.app_language))
     }
 
     @Test
