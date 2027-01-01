@@ -370,7 +370,10 @@ private fun BottomNavigation(
         val visibleCount = if (maxWidth < 400.dp) 4 else 5
         val scrollable = maxWidth < 600.dp && destinations.size > visibleCount
         val itemWidth = (maxWidth / (visibleCount + 0.5f)).coerceAtLeast(60.dp)
-        NavigationBar(windowInsets = WindowInsets(0, 0, 0, 0)) {
+        NavigationBar(
+            windowInsets = WindowInsets(0, 0, 0, 0),
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        ) {
             if (scrollable) {
                 val listState = rememberLazyListState()
                 LaunchedEffect(selected.id, destinations.size, itemWidth) {
@@ -418,13 +421,19 @@ private fun RowScope.DestinationBarItem(
         label = {
             Text(
                 item.label,
-                color = MaterialTheme.colorScheme.onBackground,
                 fontSize = if (wrapLabel) 11.sp else 10.sp,
                 maxLines = if (wrapLabel) 2 else 1,
                 textAlign = TextAlign.Center,
                 overflow = TextOverflow.Ellipsis,
             )
         },
+        colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
+            selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            selectedTextColor = MaterialTheme.colorScheme.onSurface,
+            indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
+            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        ),
     )
 }
 

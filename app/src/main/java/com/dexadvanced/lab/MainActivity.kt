@@ -216,7 +216,7 @@ class MainActivity : ComponentActivity(), DisplayManager.DisplayListener, HostCo
                     isAppearanceLightNavigationBars = !dark
                 }
             }
-            val colors = remember(dark) { dexColors(this, dark) }
+            val colors = remember(dark) { dexColors(dark) }
             DexApp(
                 host = this,
                 appearance = appearance,

@@ -61,35 +61,48 @@ import androidx.compose.ui.window.PopupProperties
 import com.dexadvanced.notifications.HoverTooltips
 import kotlinx.coroutines.delay
 
-internal fun dexColors(context: Context, dark: Boolean): ColorScheme {
-    val configuration = Configuration(context.resources.configuration).apply {
-        val nightMode = if (dark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
-        uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or nightMode
-    }
-    val palette = context.createConfigurationContext(configuration)
-    fun color(id: Int) = Color(palette.getColor(id))
-    val scheme = if (dark) {
-        darkColorScheme(background = Color(0xFF0C1019), onBackground = Color.White)
+internal fun dexColors(dark: Boolean): ColorScheme {
+    return if (dark) {
+        darkColorScheme(
+            primary = Color(0xFFADC6FF),
+            onPrimary = Color(0xFF0B192B),
+            primaryContainer = Color(0xFF253D63),
+            onPrimaryContainer = Color(0xFFE0EBFF),
+            secondaryContainer = Color(0xFF293A55),
+            onSecondaryContainer = Color(0xFFDCE9FF),
+            background = Color(0xFF0C1019),
+            onBackground = Color(0xFFE2E8F4),
+            surface = Color(0xFF111722),
+            onSurface = Color(0xFFE2E8F4),
+            surfaceContainer = Color(0xFF1A2333),
+            surfaceContainerHigh = Color(0xFF1A2333),
+            surfaceContainerHighest = Color(0xFF242D3E),
+            surfaceVariant = Color(0xFF242D3E),
+            onSurfaceVariant = Color(0xFFC1CADD),
+            outline = Color(0xFF8C98AD),
+            outlineVariant = Color(0xFF414D62),
+        )
     } else {
-        lightColorScheme(background = Color(0xFFEFF3FA), onBackground = Color.Black)
+        lightColorScheme(
+            primary = Color(0xFF2857BA),
+            onPrimary = Color(0xFFFFFFFF),
+            primaryContainer = Color(0xFFDAE6FF),
+            onPrimaryContainer = Color(0xFF142F5E),
+            secondaryContainer = Color(0xFFDBE7FB),
+            onSecondaryContainer = Color(0xFF172C49),
+            background = Color(0xFFEFF3FA),
+            onBackground = Color(0xFF192232),
+            surface = Color(0xFFFBFCFF),
+            onSurface = Color(0xFF192232),
+            surfaceContainer = Color(0xFFE9EFF9),
+            surfaceContainerHigh = Color(0xFFE9EFF9),
+            surfaceContainerHighest = Color(0xFFE5EBF6),
+            surfaceVariant = Color(0xFFE5EBF6),
+            onSurfaceVariant = Color(0xFF414C60),
+            outline = Color(0xFF727D90),
+            outlineVariant = Color(0xFFC3CDDF),
+        )
     }
-    return scheme.copy(
-        primary = color(R.color.dex_primary),
-        onPrimary = color(R.color.dex_on_primary),
-        primaryContainer = color(R.color.dex_primary_container),
-        onPrimaryContainer = color(R.color.dex_on_primary_container),
-        secondaryContainer = color(R.color.dex_secondary_container),
-        onSecondaryContainer = color(R.color.dex_on_secondary_container),
-        surface = color(R.color.dex_surface),
-        onSurface = color(R.color.dex_on_surface),
-        surfaceContainer = color(R.color.dex_surface_container),
-        surfaceContainerHigh = color(R.color.dex_surface_container),
-        surfaceContainerHighest = color(R.color.dex_surface_variant),
-        surfaceVariant = color(R.color.dex_surface_variant),
-        onSurfaceVariant = color(R.color.dex_on_surface_variant),
-        outline = color(R.color.dex_outline),
-        outlineVariant = color(R.color.dex_outline_variant),
-    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
