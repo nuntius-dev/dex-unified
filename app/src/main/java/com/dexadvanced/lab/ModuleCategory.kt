@@ -10,14 +10,12 @@ internal enum class ModuleCategory(@StringRes val titleRes: Int) {
     ALL(R.string.category_all),
     DISPLAY(R.string.category_display),
     BATTERY(R.string.category_battery),
-    PEN(R.string.category_pen),
     OTHER(R.string.category_other);
 
     companion object {
         fun fromCategoryKey(category: String?, specId: String): ModuleCategory = when (category?.lowercase()) {
             "display" -> DISPLAY
             "battery" -> BATTERY
-            "pen" -> PEN
             "other" -> OTHER
             else -> of(specId)
         }
