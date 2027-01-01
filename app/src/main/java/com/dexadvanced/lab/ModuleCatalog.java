@@ -189,7 +189,7 @@ final class ModuleCatalog {
         if (!CatalogPolicy.validBuildId(build)) return null;
         String url = CatalogPolicy.moduleIndex(build);
         if (url == null || url.isBlank()) return null;
-        return fetchModuleIndexFrom(context, url, index);
+        return fetchModuleIndexFrom(context, url, "index");
     }
 
     static UpdateIndex fetchDevModuleIndex(Context context) {
@@ -199,7 +199,7 @@ final class ModuleCatalog {
         try {
             String url = CatalogPolicy.devModuleIndex(build);
             if (url == null || url.isBlank()) return null;
-            return fetchModuleIndexFrom(context, url, dev_index);
+            return fetchModuleIndexFrom(context, url, "dev_index");
         } catch (Exception unavailable) {
             return cachedDevModuleIndex(context);
         }

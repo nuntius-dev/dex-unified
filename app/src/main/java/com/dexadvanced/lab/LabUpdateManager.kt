@@ -32,12 +32,12 @@ internal object LabUpdateManager {
     /** Called from an IO dispatcher; permission checks for feature use are intentionally separate. */
     fun fetchLatest(context: Context, refresh: Boolean = false): LabUpdateInfo {
         val stable = if (CatalogPolicy.LATEST_URL.isNullOrBlank()) disabledUpdate(context)
-            else fetchFromPointer(context, CatalogPolicy.LATEST_URL, pointer, catalog, isAcceptance = false, refresh = refresh)
+            else fetchFromPointer(context, CatalogPolicy.LATEST_URL, "pointer", "catalog", isAcceptance = false, refresh = refresh)
         if (!ExperimentalMode.enabled(context)) {
             return stable
         }
         val acceptance = if (CatalogPolicy.ACCEPTANCE_URL.isNullOrBlank()) null else runCatching {
-            fetchFromPointer(context, CatalogPolicy.ACCEPTANCE_URL, acceptance_pointer, acceptance_catalog, isAcceptance = true, refresh = refresh)
+            fetchFromPointer(context, CatalogPolicy.ACCEPTANCE_URL, "acceptance_pointer", "acceptance_catalog", isAcceptance = true, refresh = refresh)
         }.getOrNull()
         return if (acceptance != null && acceptance.versionCode > stable.versionCode &&
             (acceptance.available || !stable.available)
@@ -49,7 +49,7 @@ internal object LabUpdateManager {
     }
 
     private fun disabledUpdate(context: Context) = LabUpdateInfo(
-        false, , , 0, 0, , emptyList(), emptyList(),
+        false, "", "", 0, 0, "", emptyList(), emptyList(),
         context.getString(R.string.update_channel_unavailable),
         isAcceptance = false,
     )
