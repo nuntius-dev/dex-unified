@@ -1,6 +1,7 @@
 package com.dexadvanced.innerdesk
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -30,6 +31,14 @@ class InnerDeskCoreTest {
         assertEquals(500, box.width)
         assertEquals(250, box.height)
         assertEquals(0.5f, box.scale)
+    }
+
+    @Test
+    fun overlayDisplayNameMatchesLocalizedOverlay() {
+        assertTrue(InnerDeskSupport.isOverlayDisplayName("Overlay #1: 1080 x 2340, 388 ppp"))
+        assertTrue(InnerDeskSupport.isOverlayDisplayName("Superposición #1: 1080 x 2340, 388 ppp"))
+        assertTrue(InnerDeskSupport.isOverlayDisplayName("superposicion #1"))
+        assertFalse(InnerDeskSupport.isOverlayDisplayName("Chromecast"))
     }
 
     @Test

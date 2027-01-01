@@ -106,8 +106,13 @@ object InnerDeskSession {
                     InnerDeskSupport.startAsExternalMonitor(plan.spec, kind)
                 }
                 var displayId: Int? = null
-                repeat(25) {
-                    displayId = InnerDeskSupport.overlayDisplayId(app)
+                repeat(35) {
+                    displayId = InnerDeskSupport.overlayDisplayId(
+                        app,
+                        plan.screen.width,
+                        plan.screen.height,
+                        plan.screen.dpi,
+                    )
                     if (displayId != null) return@repeat
                     delay(150)
                 }

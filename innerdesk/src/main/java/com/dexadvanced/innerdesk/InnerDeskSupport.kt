@@ -9,7 +9,10 @@ package com.dexadvanced.innerdesk
 import android.content.Context
 import android.hardware.display.DisplayManager
 import android.os.Build
+import android.util.DisplayMetrics
 import android.view.Display
+import java.text.Normalizer
+import java.util.Locale
 
 enum class DesktopKind { SAMSUNG, PIXEL }
 
@@ -181,7 +184,39 @@ object InnerDeskSupport {
 
     private val SPEC_SAFE = Regex("^[A-Za-z0-9_,.\\-/=: ]{1,160}$")
 
-    fun overlayDisplayId(context: Context, preferW: Int = 0, preferH: Int = 0): Int? {
+    private data class DisplayGeometry(val width: Int, val height: Int, val densityDpi: Int)
+
+    private val DIACRITICS = Regex("\\p{M}+")
+
+    internal fun isOverlayDisplayName(name: String?): Boolean {
+        val normalized = Normalizer.normalize(name.orEmpty(), Normalizer.Form.NFD)
+            .replace(DIACRITICS, "")
+            .lowercase(Locale.ROOT)
+        return normalized.contains("overlay") || normalized.contains("superposi")
+    }
+
+    private fun displayGeometry(display: Display): DisplayGeometry = try {
+        val metrics = DisplayMetrics()
+        @Suppress("DEPRECATION")
+        display.getRealMetrics(metrics)
+        DisplayGeometry(metrics.widthPixels, metrics.heightPixels, metrics.densityDpi)
+    } catch (_: Exception) {
+        @Suppress("DEPRECATION")
+        DisplayGeometry(display.width, display.height, 0)
+    }
+
+    private fun displayType(display: Display): Int? = try {
+        Display::class.java.getMethod("getType").invoke(display) as? Int
+    } catch (_: Exception) {
+        null
+    }
+
+    fun overlayDisplayId(
+        context: Context,
+        preferW: Int = 0,
+        preferH: Int = 0,
+        preferDpi: Int = 0,
+    ): Int? {
         val dm = context.getSystemService(DisplayManager::class.java)
         val all = buildList {
             addAll(dm.displays)
@@ -190,16 +225,36 @@ object InnerDeskSupport {
             } catch (_: Exception) {
             }
         }.distinctBy { it.displayId }
-        val named = all.filter {
-            it.displayId != Display.DEFAULT_DISPLAY && it.name.contains("overlay", ignoreCase = true)
+        val candidates = all.filter { it.displayId != Display.DEFAULT_DISPLAY }
+        if (candidates.isEmpty()) return null
+
+        val geometry = candidates.associateWith(::displayGeometry)
+        fun sizeMatches(g: DisplayGeometry): Boolean =
+            preferW > 0 && preferH > 0 &&
+                ((g.width == preferW && g.height == preferH) || (g.width == preferH && g.height == preferW))
+        fun dpiMatches(g: DisplayGeometry): Boolean = preferDpi <= 0 || g.densityDpi == preferDpi
+
+        // Overlay displays are TYPE_OVERLAY (4) and localized as "Overlay" or
+        // "Superposición" depending on the system language.
+        val named = candidates.filter { display ->
+            isOverlayDisplayName(display.name) || displayType(display) == 4
         }
         if (preferW > 0 && preferH > 0) {
-            named.firstOrNull { it.width == preferW && it.height == preferH }?.displayId
-                ?: named.firstOrNull { it.width == preferH && it.height == preferW }?.displayId
-        } else {
-            null
-        }?.let { return it }
-        return named.firstOrNull()?.displayId
+            named.firstOrNull { sizeMatches(geometry.getValue(it)) && dpiMatches(geometry.getValue(it)) }
+                ?.let { return it.displayId }
+            named.firstOrNull { sizeMatches(geometry.getValue(it)) }
+                ?.let { return it.displayId }
+        }
+        named.firstOrNull()?.let { return it.displayId }
+
+        // Last resort on OEM builds with unlocalized/blank names: exact spec geometry.
+        if (preferW > 0 && preferH > 0) {
+            candidates.firstOrNull {
+                val g = geometry.getValue(it)
+                sizeMatches(g) && dpiMatches(g)
+            }?.let { return it.displayId }
+        }
+        return null
     }
 
     private fun sdkRelease(): String =

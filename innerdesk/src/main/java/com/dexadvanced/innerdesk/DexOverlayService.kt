@@ -393,9 +393,15 @@ class DexOverlayService : AccessibilityService() {
             try {
                 val kind = InnerDeskSupport.detectSupport(this@DexOverlayService).kind ?: return@launch
                 withContext(Dispatchers.IO) { InnerDeskSupport.startAsExternalMonitor(spec, kind) }
+                val plan = OverlayCanvas.plan(this@DexOverlayService)
                 var id: Int? = null
-                repeat(20) {
-                    id = InnerDeskSupport.overlayDisplayId(this@DexOverlayService)
+                repeat(35) {
+                    id = InnerDeskSupport.overlayDisplayId(
+                        this@DexOverlayService,
+                        plan.screen.width,
+                        plan.screen.height,
+                        plan.screen.dpi,
+                    )
                     if (id != null) return@repeat
                     delay(150)
                 }
