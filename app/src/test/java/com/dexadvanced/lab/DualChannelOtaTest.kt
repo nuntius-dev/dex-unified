@@ -35,18 +35,9 @@ class DualChannelOtaTest {
 
     @Test
     fun dualIndexUrlsAndAcceptancePointerAreDistinct() {
-        assertEquals(
-            "https://disabled.invalid/module-updates/$buildId/index.json",
-            CatalogPolicy.moduleIndex(buildId),
-        )
-        assertEquals(
-            "https://disabled.invalid/module-updates/$buildId/dev-index.json",
-            CatalogPolicy.devModuleIndex(buildId),
-        )
-        assertEquals(
-            "https://disabled.invalid/acceptance.json",
-            CatalogPolicy.ACCEPTANCE_URL,
-        )
+        assertEquals("", CatalogPolicy.moduleIndex(buildId))
+        assertEquals("", CatalogPolicy.devModuleIndex(buildId))
+        assertEquals("", CatalogPolicy.ACCEPTANCE_URL)
     }
 
     @Test

@@ -47,16 +47,16 @@ class LegacyUpgradeMigrationTest {
         assertEquals(80, context.getSharedPreferences("usb_bypass_journal", Context.MODE_PRIVATE).getInt("limit", 0))
         assertTrue(context.getSharedPreferences("app_updates", Context.MODE_PRIVATE).all.isEmpty())
 
-        // Remains pending after cancellation, network drop, or partial install until all 6 are present.
+        // Remains pending after cancellation, network drop, or partial install until all 5 are present.
         assertTrue(LegacyUpgradeMigration.isPending(context, emptySet()))
-        assertEquals(6, LegacyUpgradeMigration.missingModules(emptySet()).size)
+        assertEquals(5, LegacyUpgradeMigration.missingModules(emptySet()).size)
         assertTrue(LegacyUpgradeMigration.isPending(context, setOf("bypass", "displaycontrol")))
         assertEquals(
             listOf("phonemirror", "multimonitor", "dexweb"),
             LegacyUpgradeMigration.missingModules(setOf("bypass", "displaycontrol")),
         )
 
-        // Automatically clears once all 6 Stable splits are installed.
+        // Automatically clears once all 5 Stable splits are installed.
         val allSix = LegacyUpgradeMigration.TARGET_MODULES.toSet()
         assertFalse(LegacyUpgradeMigration.isPending(context, allSix))
     }

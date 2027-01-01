@@ -328,7 +328,7 @@ class GitHubBugReportTest {
             initFailed = false,
         )
         val filename = "DexAdvanced-dexwallpaper-0.2.4-dev.1-report-20261229-012345.txt"
-        val urlVi = GitHubBugReport.buildGitHubIssueUrl(
+        val url = GitHubBugReport.buildGitHubIssueUrl(
             target = target,
             baseVersion = "0.4.37",
             baseBuildId = "a".repeat(40) + "-122-1",
@@ -337,25 +337,14 @@ class GitHubBugReportTest {
             deviceSummary = "samsung SM-S928B, Android 17 (API 37)",
             filename = filename
         )
-        assertTrue(urlVi.startsWith("https://github.com/bjendaik/DexAdvanced/issues/new?body="))
-        assertFalse("User must write the title manually", urlVi.contains("title="))
-        assertTrue("URL must stay compact and never embed long logs", urlVi.length < 1800)
-        val decodedVi = URLDecoder.decode(urlVi.substringAfter("body="), StandardCharsets.UTF_8.name())
-        assertTrue(decodedVi.contains("dexwallpaper"))
-        assertTrue(decodedVi.contains("0.2.4-dev.1"))
-        assertTrue(decodedVi.contains(filename))
-        assertFalse(decodedVi.contains("api.github.com"))
-
-        val urlEn = GitHubBugReport.buildGitHubIssueUrl(
-            target = target,
-            baseVersion = "0.4.37",
-            baseBuildId = "a".repeat(40) + "-122-1",
-            coreVersion = "1.4.1",
-            coreApi = 2,
-            deviceSummary = "samsung SM-S928B, Android 17 (API 37)",
-            filename = filename
-        )
-        val decodedEn = URLDecoder.decode(urlEn.substringAfter("body="), StandardCharsets.UTF_8.name())
-        assertTrue(decodedEn.contains("Please attach the saved TXT report file: $filename"))
+        assertTrue(url.startsWith(GitHubBugReport.GITHUB_NEW_ISSUE_URL + "?body="))
+        assertFalse("User must write the title manually", url.contains("title="))
+        assertTrue("URL must stay compact and never embed long logs", url.length < 1800)
+        val decoded = URLDecoder.decode(url.substringAfter("body="), StandardCharsets.UTF_8.name())
+        assertTrue(decoded.contains("dexwallpaper"))
+        assertTrue(decoded.contains("0.2.4-dev.1"))
+        assertTrue(decoded.contains(filename))
+        assertTrue(decoded.contains("Please attach the saved TXT file: $filename"))
+        assertFalse(decoded.contains("api.github.com"))
     }
 }

@@ -14,8 +14,7 @@ final class CatalogPolicy {
     static final String ROOT = "";
     static final String LATEST_URL = "";
     static final String ACCEPTANCE_URL = "";
-    private static final String MODULE_ROOT =
-            "https://raw.githubusercontent.com/bjendaik/DexAdvanced/ota-catalog/module-updates/";
+    private static final String MODULE_ROOT = "";
 
     private CatalogPolicy() {}
 
@@ -40,11 +39,13 @@ final class CatalogPolicy {
 
     static String moduleIndex(String buildId) {
         if (!validBuildId(buildId)) throw new IllegalArgumentException("Invalid module OTA Base");
+        if (MODULE_ROOT.isEmpty()) return "";
         return MODULE_ROOT + buildId + "/index.json";
     }
 
     static String devModuleIndex(String buildId) {
         if (!validBuildId(buildId)) throw new IllegalArgumentException("Invalid module OTA Base");
+        if (MODULE_ROOT.isEmpty()) return "";
         return MODULE_ROOT + buildId + "/dev-index.json";
     }
 
@@ -52,6 +53,7 @@ final class CatalogPolicy {
         if (!validBuildId(buildId) || !validSplitId(id) || !validDigest(hash)) {
             throw new IllegalArgumentException("Invalid module OTA location");
         }
+        if (MODULE_ROOT.isEmpty()) return "";
         return MODULE_ROOT + buildId + "/" + hash + "/DexAdvanced-" + id + ".apk";
     }
 
