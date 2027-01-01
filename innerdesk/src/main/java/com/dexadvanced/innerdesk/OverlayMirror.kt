@@ -1,0 +1,186 @@
+/*
+ * Copyright (C) 2026 Alexandru and the InnerDesk contributors.
+ * Adapted for DeX Unified: binds the mirror as a core-shizuku UserService
+ * instead of PrivDaemon / PrivProvider / ServiceManager binder handoff.
+ * Licensed under AGPL-3.0-or-later; see innerdesk/LICENSE-AGPL-3.0.
+ */
+package com.dexadvanced.innerdesk
+
+import android.content.ComponentName
+import android.content.Context
+import android.content.ServiceConnection
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import android.util.Log
+import android.view.Surface
+import android.view.SurfaceControl
+import android.view.SurfaceView
+import com.dexadvanced.shizuku.ShizukuAccess
+import com.dexadvanced.shizuku.ShizukuStatus
+import rikka.shizuku.Shizuku
+
+/** Client for [InnerDeskMirrorService], hosted in Shizuku's shell UID 2000 process. */
+object OverlayMirror {
+    private const val TAG = "InnerDeskMirror"
+    private const val PROCESS_SUFFIX = "innerdesk_mirror"
+    private const val VERSION = 1
+
+    private val main = Handler(Looper.getMainLooper())
+    private var serviceArgs: Shizuku.UserServiceArgs? = null
+    private var connection: ServiceConnection? = null
+    @Volatile private var service: IInnerDeskMirror? = null
+    @Volatile private var binding = false
+    private var pendingStart: PendingMirror? = null
+
+    var onDisconnected: (() -> Unit)? = null
+    var onDiagnostic: ((String) -> Unit)? = null
+
+    private data class PendingMirror(
+        val displayId: Int,
+        val surface: Surface,
+        val parent: SurfaceControl?,
+        val width: Int,
+        val height: Int,
+        val dpi: Int,
+    )
+
+    fun getService(): IInnerDeskMirror? = service?.takeIf { it.asBinder().pingBinder() }
+
+    fun pingAlive(): Boolean = getService() != null
+
+    fun ensureBound(context: Context): String {
+        if (ShizukuAccess.status() != ShizukuStatus.READY) return "shizuku not ready"
+        val current = getService()
+        if (current != null) return "already bound"
+        if (binding) return "binding"
+        return bind(context)
+    }
+
+    fun start(context: Context, displayId: Int, surfaceView: SurfaceView, dpi: Int): String {
+        try { getService()?.stopMirror() } catch (_: Exception) {}
+        pendingStart = null
+        val surface = surfaceView.holder.surface
+        if (!surface.isValid) return "surface not valid"
+        val parent = try { surfaceView.surfaceControl } catch (_: Exception) { null }
+        val width = surfaceView.width.takeIf { it > 0 } ?: OverlayCanvas.screen(context).width
+        val height = surfaceView.height.takeIf { it > 0 } ?: OverlayCanvas.screen(context).height
+        val targetDpi = dpi.takeIf { it > 0 } ?: 420
+        val existing = getService()
+        if (existing != null) return doStartMirror(existing, displayId, surface, parent, width, height, targetDpi)
+        pendingStart = PendingMirror(displayId, surface, parent, width, height, targetDpi)
+        return bind(context)
+    }
+
+    private fun bind(context: Context): String {
+        if (ShizukuAccess.status() != ShizukuStatus.READY) return "shizuku not ready"
+        val args = ShizukuAccess.service(
+            ComponentName(context.packageName, InnerDeskMirrorService::class.java.name),
+            PROCESS_SUFFIX,
+            VERSION,
+        )
+        val conn = object : ServiceConnection {
+            override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
+                if (binder == null) {
+                    binding = false
+                    report("Mirror: connected with null binder")
+                    return
+                }
+                try {
+                    binder.linkToDeath({
+                        main.post {
+                            service = null
+                            binding = false
+                            connection = null
+                            serviceArgs = null
+                            report("Mirror: service binder died")
+                            onDisconnected?.invoke()
+                        }
+                    }, 0)
+                } catch (_: Exception) {}
+                service = IInnerDeskMirror.Stub.asInterface(binder)
+                binding = false
+                val pending = pendingStart
+                pendingStart = null
+                report("Mirror: service connected (uid=${safePing()})")
+                if (pending != null) {
+                    val mirror = getService()
+                    if (mirror != null) {
+                        report(doStartMirror(mirror, pending.displayId, pending.surface, pending.parent,
+                            pending.width, pending.height, pending.dpi))
+                    }
+                }
+            }
+
+            override fun onServiceDisconnected(name: ComponentName?) {
+                service = null
+                binding = false
+                connection = null
+                serviceArgs = null
+                report("Mirror: service disconnected")
+                onDisconnected?.invoke()
+            }
+        }
+        serviceArgs = args
+        connection = conn
+        binding = true
+        return try {
+            ShizukuAccess.bind(args, conn)
+            "binding"
+        } catch (e: Exception) {
+            binding = false
+            connection = null
+            serviceArgs = null
+            "bind failed: ${e.message}"
+        }
+    }
+
+    private fun doStartMirror(
+        mirror: IInnerDeskMirror,
+        displayId: Int,
+        surface: Surface,
+        parent: SurfaceControl?,
+        width: Int,
+        height: Int,
+        dpi: Int,
+    ): String = try {
+        val result = mirror.startMirror(displayId, surface, parent, width, height, dpi)
+            ?: "empty response"
+        Log.d(TAG, "startMirror d=$displayId: $result")
+        result.lines().filter { it.isNotBlank() }.forEach(::report)
+        result
+    } catch (e: Exception) {
+        val message = "startMirror failed: ${e.cause?.message ?: e.message}"
+        Log.e(TAG, message, e)
+        report(message)
+        message
+    }
+
+    private fun safePing(): Int = try { service?.ping() ?: -1 } catch (_: Exception) { -1 }
+
+    private fun report(message: String) {
+        Log.d(TAG, message)
+        onDiagnostic?.invoke(message)
+    }
+
+    fun stop() {
+        pendingStart = null
+        val current = getService()
+        Thread {
+            try { current?.stopMirror() } catch (_: Exception) {}
+        }.start()
+    }
+
+    fun release(context: Context) {
+        stop()
+        val args = serviceArgs
+        val conn = connection
+        serviceArgs = null
+        connection = null
+        service = null
+        binding = false
+        if (args != null && conn != null) {
+            try { ShizukuAccess.unbind(args, conn) } catch (_: Exception) {}
+        }
+    }
+}
