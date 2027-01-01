@@ -187,7 +187,9 @@ final class ModuleCatalog {
     static UpdateIndex fetchModuleIndex(Context context) throws Exception {
         String build = BuildConfig.LAB_BUILD_ID;
         if (!CatalogPolicy.validBuildId(build)) return null;
-        return fetchModuleIndexFrom(context, CatalogPolicy.moduleIndex(build), "index");
+        String url = CatalogPolicy.moduleIndex(build);
+        if (url == null || url.isBlank()) return null;
+        return fetchModuleIndexFrom(context, url, index);
     }
 
     static UpdateIndex fetchDevModuleIndex(Context context) {
@@ -195,7 +197,9 @@ final class ModuleCatalog {
         String build = BuildConfig.LAB_BUILD_ID;
         if (!CatalogPolicy.validBuildId(build)) return null;
         try {
-            return fetchModuleIndexFrom(context, CatalogPolicy.devModuleIndex(build), "dev_index");
+            String url = CatalogPolicy.devModuleIndex(build);
+            if (url == null || url.isBlank()) return null;
+            return fetchModuleIndexFrom(context, url, dev_index);
         } catch (Exception unavailable) {
             return cachedDevModuleIndex(context);
         }

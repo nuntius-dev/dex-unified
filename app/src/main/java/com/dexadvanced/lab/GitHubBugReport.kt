@@ -45,7 +45,7 @@ internal data class BugReportOtaRecord(
  */
 internal object GitHubBugReport {
     const val HOST_TARGET_ID = "host"
-    const val GITHUB_NEW_ISSUE_URL = "https://github.com/bjendaik/DexAdvanced/issues/new"
+    const val GITHUB_NEW_ISSUE_URL = "https://github.com/nuntius-dev/dex-unified/issues/new"
 
     private val FILENAME_TIME = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss", Locale.US).withZone(ZoneOffset.UTC)
     private val ISO_SANITIZE = Regex("[^A-Za-z0-9._-]+")
