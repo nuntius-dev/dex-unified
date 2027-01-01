@@ -38,6 +38,7 @@ object OverlayMirror {
     private var pendingStart: PendingMirror? = null
 
     var onDisconnected: (() -> Unit)? = null
+    var onMirrorError: ((String) -> Unit)? = null
     var onDiagnostic: ((String) -> Unit)? = null
 
     private data class PendingMirror(
@@ -87,7 +88,7 @@ object OverlayMirror {
         try { getService()?.stopMirror() } catch (_: Exception) {}
         pendingStart = null
         val surface = surfaceView.holder.surface
-        if (!surface.isValid) return "surface not valid"
+        if (!surface.isValid) return failStart(displayId, "surface not valid")
         val parent = try { surfaceView.surfaceControl } catch (_: Exception) { null }
         val width = surfaceView.width.takeIf { it > 0 } ?: OverlayCanvas.screen(context).width
         val height = surfaceView.height.takeIf { it > 0 } ?: OverlayCanvas.screen(context).height
@@ -95,7 +96,12 @@ object OverlayMirror {
         val existing = getService()
         if (existing != null) return doStartMirror(existing, displayId, surface, parent, width, height, targetDpi)
         pendingStart = PendingMirror(displayId, surface, parent, width, height, targetDpi)
-        return bind(context)
+        val bound = bind(context)
+        if (bound != "binding" && !isMirrorOk(bound)) {
+            pendingStart = null
+            return failStart(displayId, bound)
+        }
+        return bound
     }
 
     private fun bind(context: Context): String {
@@ -185,14 +191,29 @@ object OverlayMirror {
     ): String = try {
         val result = mirror.startMirror(displayId, surface, parent, width, height, dpi)
             ?: "empty response"
-        Log.d(TAG, "startMirror d=$displayId: $result")
-        result.lines().filter { it.isNotBlank() }.forEach(::report)
-        result
+        if (isMirrorOk(result)) {
+            Log.d(TAG, "startMirror d=$displayId: $result")
+            result.lines().filter { it.isNotBlank() }.forEach(::report)
+            result
+        } else {
+            failStart(displayId, result)
+        }
     } catch (e: Exception) {
-        val message = "startMirror failed: ${e.cause?.message ?: e.message}"
+        val message = "startMirror d=$displayId failed: ${e.cause?.message ?: e.message}"
         Log.e(TAG, message, e)
         report(message)
+        onMirrorError?.invoke(message)
         message
+    }
+
+    private fun isMirrorOk(result: String): Boolean = result.startsWith("OK")
+
+    private fun failStart(displayId: Int, message: String): String {
+        val detail = "Mirror d=$displayId failed: $message"
+        Log.e(TAG, detail)
+        onDiagnostic?.invoke(detail)
+        onMirrorError?.invoke(detail)
+        return message
     }
 
     private fun safePing(): Int = try { service?.ping() ?: -1 } catch (_: Exception) { -1 }

@@ -59,6 +59,7 @@ import com.dexadvanced.innerdesk.InnerDeskSupport
 import com.dexadvanced.innerdesk.R
 import com.dexadvanced.innerdesk.TouchpadView
 import com.dexadvanced.shizuku.ShizukuStatus
+import kotlinx.coroutines.delay
 
 /** MVP controls: requirements, permission state, Start/Stop and Trackpad. */
 class InnerDeskPanel(private val host: HostContext) {
@@ -73,19 +74,33 @@ class InnerDeskPanel(private val host: HostContext) {
         val lifecycleOwner = LocalLifecycleOwner.current
         val state by InnerDeskSession.state.collectAsState()
         val support = remember { InnerDeskSupport.detectSupport(context) }
-        var accessibilityOn by remember { mutableStateOf(InnerDeskSession.isAccessibilityEnabled(context)) }
+        var accessibilityEnabled by remember { mutableStateOf(InnerDeskSession.isAccessibilityEnabled(context)) }
+        var accessibilityConnected by remember { mutableStateOf(DexOverlayService.isRunning()) }
         var overlayVisible by remember { mutableStateOf(DexOverlayService.hasOverlay()) }
         var trackpadOpen by remember { mutableStateOf(false) }
+        val accessibilityOn = accessibilityEnabled && accessibilityConnected
 
         DisposableEffect(lifecycleOwner) {
             val observer = LifecycleEventObserver { _, event ->
                 if (event == Lifecycle.Event.ON_RESUME) {
-                    accessibilityOn = InnerDeskSession.isAccessibilityEnabled(context)
+                    accessibilityEnabled = InnerDeskSession.isAccessibilityEnabled(context)
+                    accessibilityConnected = DexOverlayService.isRunning()
                     overlayVisible = DexOverlayService.hasOverlay()
                 }
             }
             lifecycleOwner.lifecycle.addObserver(observer)
             onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+        }
+
+        LaunchedEffect(lifecycleOwner) {
+            while (true) {
+                if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                    accessibilityEnabled = InnerDeskSession.isAccessibilityEnabled(context)
+                    accessibilityConnected = DexOverlayService.isRunning()
+                    overlayVisible = DexOverlayService.hasOverlay()
+                }
+                delay(1000)
+            }
         }
 
         LaunchedEffect(state.running, overlayVisible) {
@@ -155,11 +170,13 @@ class InnerDeskPanel(private val host: HostContext) {
             )
 
             tooltip(stringResource(R.string.innerdesk_accessibility_description)) {
+                val accessibilityLabel = when {
+                    accessibilityConnected -> R.string.innerdesk_accessibility_on
+                    accessibilityEnabled -> R.string.innerdesk_accessibility_not_connected
+                    else -> R.string.innerdesk_accessibility_off
+                }
                 StatusCard(
-                    label = stringResource(
-                        if (accessibilityOn) R.string.innerdesk_accessibility_on
-                        else R.string.innerdesk_accessibility_off,
-                    ),
+                    label = stringResource(accessibilityLabel),
                     ok = accessibilityOn,
                     actionLabel = stringResource(R.string.innerdesk_open_accessibility),
                     onAction = {

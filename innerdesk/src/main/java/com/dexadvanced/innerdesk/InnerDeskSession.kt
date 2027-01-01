@@ -115,10 +115,14 @@ object InnerDeskSession {
                 overlayDisplayW = plan.screen.width
                 overlayDisplayH = plan.screen.height
                 overlayDpi = plan.screen.dpi
+                val overlayError = DexOverlayService.show(id, plan.spec)
+                if (overlayError != null) {
+                    activeDisplayId = -1
+                    throw IllegalStateException(overlayError)
+                }
                 activeDisplayId = id
                 dexRunning = true
                 HudService.showSession(app)
-                DexOverlayService.show(id, plan.spec)
                 _state.value = InnerDeskState(
                     running = true,
                     displayId = id,
@@ -163,5 +167,16 @@ object InnerDeskSession {
     fun handleMirrorDisconnected() {
         if (!dexRunning) return
         main.post { DexOverlayService.rebindMirror() }
+    }
+
+    /** Surfaces mirror creation errors from [OverlayMirror] in the panel state. */
+    fun reportOverlayError(message: String) {
+        val detail = message.trim().ifBlank { "Unknown mirror error" }
+        val apply = Runnable {
+            if (dexRunning) {
+                _state.value = _state.value.copy(error = detail)
+            }
+        }
+        if (Looper.myLooper() == Looper.getMainLooper()) apply.run() else main.post(apply)
     }
 }

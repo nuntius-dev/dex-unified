@@ -94,6 +94,12 @@ class DexOverlayService : AccessibilityService() {
             notificationTimeout = 100
         }
         OverlayMirror.onDisconnected = { InnerDeskSession.handleMirrorDisconnected() }
+        OverlayMirror.onMirrorError = { message ->
+            mainHandler.post {
+                Log.e(TAG, "Mirror error: $message")
+                InnerDeskSession.reportOverlayError(message)
+            }
+        }
         Log.d(TAG, "onServiceConnected")
     }
 
@@ -129,6 +135,7 @@ class DexOverlayService : AccessibilityService() {
         unwatchOverlayDisplay()
         fullCleanup()
         OverlayMirror.onDisconnected = null
+        OverlayMirror.onMirrorError = null
         instance = null
         super.onDestroy()
     }
@@ -325,17 +332,10 @@ class DexOverlayService : AccessibilityService() {
     private fun startMirror(displayId: Int, sv: SurfaceView) {
         if (displayId < 0) return
         val result = OverlayMirror.start(this, displayId, sv, InnerDeskSession.overlayDpi)
-        Log.d(TAG, "startMirror d=$displayId: $result")
-        if (result.contains("waiting") || result.contains("svc null")) {
-            scope?.launch {
-                repeat(10) {
-                    delay(400)
-                    if (OverlayMirror.pingAlive()) {
-                        OverlayMirror.start(this@DexOverlayService, displayId, sv, InnerDeskSession.overlayDpi)
-                        return@launch
-                    }
-                }
-            }
+        if (result.startsWith("OK") || result == "binding") {
+            Log.d(TAG, "startMirror d=$displayId: $result")
+        } else {
+            Log.e(TAG, "startMirror d=$displayId failed: $result")
         }
     }
 
@@ -449,16 +449,29 @@ class DexOverlayService : AccessibilityService() {
 
         fun activeDisplay(): Int? = instance?.activeDisplayId?.takeIf { it >= 0 }
 
-        fun show(displayId: Int, spec: String) {
+        /** Returns null when the overlay window is visible, otherwise the exact error. */
+        fun show(displayId: Int, spec: String): String? {
             val svc = instance
             if (svc == null) {
+                val message = "Accessibility service is not connected (DexOverlayService)"
                 Log.w(TAG, "show() called but AccessibilityService instance is null")
-                return
+                return message
             }
-            try {
+            return try {
                 svc.showFullscreenMirror(displayId, spec)
+                if (svc.overlayView == null) {
+                    val message = "Accessibility overlay window was not created"
+                    Log.e(TAG, message)
+                    try { svc.hideOverlay() } catch (_: Exception) {}
+                    message
+                } else {
+                    null
+                }
             } catch (e: Exception) {
+                val message = "Could not create accessibility overlay: ${e.message ?: e.javaClass.simpleName}"
                 Log.e(TAG, "show() failed", e)
+                try { svc.hideOverlay() } catch (_: Exception) {}
+                message
             }
         }
 

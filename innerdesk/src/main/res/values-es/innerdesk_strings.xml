@@ -8,7 +8,8 @@
     <string name="innerdesk_shizuku_ready">Shizuku listo (shell ADB UID 2000)</string>
     <string name="innerdesk_shizuku_not_ready">Shizuku no está listo (requiere shell ADB UID 2000)</string>
     <string name="innerdesk_manage_shizuku">Gestionar Shizuku</string>
-    <string name="innerdesk_accessibility_on">Accesibilidad activada</string>
+    <string name="innerdesk_accessibility_on">Accesibilidad conectada</string>
+    <string name="innerdesk_accessibility_not_connected">Accesibilidad activada en Ajustes: servicio no conectado</string>
     <string name="innerdesk_accessibility_off">Accesibilidad desactivada: necesaria para el escritorio a pantalla completa</string>
     <string name="innerdesk_open_accessibility">Ajustes</string>
     <string name="innerdesk_device_supported">Dispositivo compatible: %1$s</string>
