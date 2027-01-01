@@ -21,7 +21,7 @@ class BiometricPromptDetectorTest {
         val windowDump = """
             Window #1 Window{1234 u0 com.android.systemui/NotificationShade}:
               mHasSurface=true mViewVisibility=0x0
-            Window #2 Window{5678 u0 com.dexadvanced.app/com.dexadvanced.app.MainActivity}:
+            Window #2 Window{5678 u0 com.nuntius.dexunified/com.nuntius.dexunified.MainActivity}:
               mHasSurface=true mViewVisibility=0x0
         """.trimIndent()
 

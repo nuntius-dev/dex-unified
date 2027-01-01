@@ -9,7 +9,7 @@ import tempfile
 import uuid
 
 
-PACKAGE = "com.dexadvanced.app.lab"
+PACKAGE = "com.nuntius.dexunified.lab"
 LAB_SIGNER = "e05acd07c08637da649f3f417e10c2d965a533104216230d2cc58adcd37de0d0"
 HERE = Path(__file__).resolve().parent
 

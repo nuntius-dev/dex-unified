@@ -55,7 +55,7 @@ public class CurrentCatalogCacheTest {
 
     private static String catalog(String build, int code, String signer) {
         return """
-                {"schemaVersion":2,"sdkApiVersion":1,"hostId":"com.dexadvanced.app",
+                {"schemaVersion":2,"sdkApiVersion":1,"hostId":"com.nuntius.dexunified",
                  "buildId":"%s","hostVersionCode":%d,"hostSigningSha256":"%s","modules":[]}
                 """.formatted(build, code, signer);
     }

@@ -9,30 +9,30 @@ import static org.junit.Assert.assertTrue;
 public final class MultiMonitorCallerPolicyTest {
     @Test public void rejectsNonShellServiceProcessUid() {
         var decision = MultiMonitorService.verifyCaller(
-                10345, 10345, "com.dexadvanced.app", 10345, false,
-                lookup(10345, "com.dexadvanced.app"));
+                10345, 10345, "com.nuntius.dexunified", 10345, false,
+                lookup(10345, "com.nuntius.dexunified"));
         assertFalse(decision.allowed());
         assertTrue(decision.reason().contains("myUid=10345"));
         assertTrue(decision.reason().contains("callingUid=10345"));
         assertTrue(decision.reason().contains("ownerUid=10345"));
-        assertTrue(decision.reason().contains("packageName=com.dexadvanced.app"));
+        assertTrue(decision.reason().contains("packageName=com.nuntius.dexunified"));
     }
 
     @Test public void acceptsLivePackageUidEvenWhenConstructorUidWasStaleOrInvalid() {
         var decision = MultiMonitorService.verifyCaller(
-                2000, 10399, "com.dexadvanced.app", 2000, false,
-                lookup(10399, "com.dexadvanced.app"));
+                2000, 10399, "com.nuntius.dexunified", 2000, false,
+                lookup(10399, "com.nuntius.dexunified"));
         assertTrue(decision.allowed());
         assertEquals(10399, decision.resolvedUid());
     }
 
     @Test public void acceptsSecondaryUserSameAppWhenPackagesForUidMatches() {
         var decision = MultiMonitorService.verifyCaller(
-                2000, 1010399, "com.dexadvanced.app", 10399, false,
+                2000, 1010399, "com.nuntius.dexunified", 10399, false,
                 new MultiMonitorService.PackageLookup() {
                     @Override public int packageUid(String pkg) { return 10399; }
                     @Override public String[] packagesForUid(int uid) {
-                        return uid == 1010399 ? new String[]{"com.dexadvanced.app"} : null;
+                        return uid == 1010399 ? new String[]{"com.nuntius.dexunified"} : null;
                     }
                 });
         assertTrue(decision.allowed());
@@ -41,7 +41,7 @@ public final class MultiMonitorCallerPolicyTest {
 
     @Test public void rejectsArbitraryOtherAppUid() {
         var decision = MultiMonitorService.verifyCaller(
-                2000, 10555, "com.dexadvanced.app", 10399, false,
+                2000, 10555, "com.nuntius.dexunified", 10399, false,
                 new MultiMonitorService.PackageLookup() {
                     @Override public int packageUid(String pkg) { return 10399; }
                     @Override public String[] packagesForUid(int uid) { return new String[]{"com.other.app"}; }
@@ -54,25 +54,25 @@ public final class MultiMonitorCallerPolicyTest {
 
     @Test public void rejectsSystemAndShellCallersForRegularRpcAndAllowsShellForDestroy() {
         var rpcShell = MultiMonitorService.verifyCaller(
-                2000, 2000, "com.dexadvanced.app", 10399, false,
-                lookup(10399, "com.dexadvanced.app"));
+                2000, 2000, "com.nuntius.dexunified", 10399, false,
+                lookup(10399, "com.nuntius.dexunified"));
         assertFalse(rpcShell.allowed());
 
         var rpcRoot = MultiMonitorService.verifyCaller(
-                2000, 0, "com.dexadvanced.app", 10399, true,
-                lookup(10399, "com.dexadvanced.app"));
+                2000, 0, "com.nuntius.dexunified", 10399, true,
+                lookup(10399, "com.nuntius.dexunified"));
         assertFalse(rpcRoot.allowed());
 
         var destroyShell = MultiMonitorService.verifyCaller(
-                2000, 2000, "com.dexadvanced.app", 10399, true,
-                lookup(10399, "com.dexadvanced.app"));
+                2000, 2000, "com.nuntius.dexunified", 10399, true,
+                lookup(10399, "com.nuntius.dexunified"));
         assertTrue(destroyShell.allowed());
     }
 
     @Test public void rejectsSystemAndroidPackageContext() {
         var decision = MultiMonitorService.verifyCaller(
                 2000, 10399, "android", 1000, false,
-                lookup(1000, "com.dexadvanced.app"));
+                lookup(1000, "com.nuntius.dexunified"));
         assertFalse(decision.allowed());
         assertTrue(decision.reason().contains("packageName=android"));
     }

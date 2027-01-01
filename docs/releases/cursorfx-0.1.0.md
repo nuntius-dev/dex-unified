@@ -33,7 +33,6 @@ Phạm vi: **Module-only OTA (`add-module`)** (`cursorfx`) — giữ nguyên Bas
 
 ## Changelog
 
-### Tiếng Việt
 - Hệ thống con trỏ Hybrid tự động cho Samsung DeX hỗ trợ bộ con trỏ Windows `.cur`/`.ani`/`.zip`, vai trò ngữ cảnh, chỉnh hotspot, hiệu ứng chuyển động và chạy nền qua Shizuku UID 2000.
 - Thanh tab ngang kiểu trình duyệt hiện đại nối liền khung nội dung (**Giao diện con trỏ**, **Tùy chỉnh con trỏ**, **Hiệu ứng**) đồng bộ bảng màu sáng/tối DexAdvanced và Bảng chọn màu HSV tái sử dụng (SV pad 2D, thanh Hue, màu phổ biến, nhập HEX, xem trước trực tiếp).
 - Bổ sung Hướng dẫn nhanh khi mở lần đầu (có thể mở lại bất cứ lúc nào) cùng tooltip song ngữ khi di chuột hoặc nhấn giữ cảm ứng trên các tab, nút thao tác, vai trò, Color Picker và cài đặt DeX.

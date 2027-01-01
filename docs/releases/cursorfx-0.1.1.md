@@ -22,7 +22,6 @@ Phạm vi: **Module-only OTA (`add-module`)** (`cursorfx`) — giữ nguyên Bas
 
 ## Changelog
 
-### Tiếng Việt
 - Sửa lỗi CursorFX không tự phục hồi sau khi Samsung DeX chủ động ẩn con trỏ (ví dụ khi xem video trên trình duyệt): nhận diện đúng `TYPE_NULL` và con trỏ trong suốt `10119` (khi `InputManager` còn sống) là trạng thái ẩn bình thường thay vì lỗi mất tọa độ, kẹt render hay mất API.
 - Loại bỏ lỗi đỏ `UNSUPPORTED` giả do lỗi probe/Binder tạm thời, bảo vệ cache năng lực theo `Build.FINGERPRINT` đã xác minh khỏi bị ghi đè tạm thời và tái sử dụng cơ chế thử lại có giới hạn của `SessionRecoveryPolicy`, đồng thời giữ nguyên kiểm tra an toàn khi Binder chết và lỗi cho firmware thực sự không hỗ trợ.
 - Ẩn hai dòng **Trạng thái** (chế độ Native) và **Màn hình DeX** trong phần **Cài đặt chung** (loại bỏ tiêu đề, thông tin trạng thái và khoảng trống thừa) nhưng giữ nguyên toàn bộ logic nhận diện và quản lý trạng thái/màn hình DeX bên dưới.

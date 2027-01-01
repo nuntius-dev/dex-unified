@@ -27,7 +27,7 @@ class ReleaseNotesTest {
 
     @Test fun exactLocaleThenLanguageThenEnglish() {
         val release = checkNotNull(ReleaseNotes.parse(notes("1.0.0"), "1.0.0"))
-        assertEquals(listOf("Bản Việt"), release.localized(Locale.forLanguageTag("vi-VN")).features)
+        assertEquals(listOf("Nota ES"), release.localized(Locale.forLanguageTag("es-ES")).features)
         assertEquals(listOf("English notes"), release.localized(Locale.JAPAN).features)
         assertEquals(listOf("Regional translation"), release.localized(Locale.UK).features)
     }
@@ -78,7 +78,7 @@ class ReleaseNotesTest {
                 "size":1,"sha256":"${"c".repeat(64)}","releaseState":"stable"}""",
         )
         val catalog = JSONObject(
-            """{"schemaVersion":2,"sdkApiVersion":1,"hostId":"com.dexadvanced.app",
+            """{"schemaVersion":2,"sdkApiVersion":1,"hostId":"com.nuntius.dexunified",
                 "buildId":"${"a".repeat(40)}-42-1","hostVersionCode":109,"hostVersionName":"0.4.34",
                 "hostSigningSha256":"${"b".repeat(64)}"}""",
         ).put("modules", JSONArray().put(module))
@@ -125,7 +125,7 @@ class ReleaseNotesTest {
             "translations":{
               "en":{"features":["English notes"]},
               "en-GB":{"features":["Regional translation"]},
-              "vi":{"features":["Bản Việt"]}
+              "es":{"features":["Nota ES"]}
             }
         }""",
     )

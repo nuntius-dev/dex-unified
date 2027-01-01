@@ -15,10 +15,28 @@
     "display.phone.refresh",
     "display.phone.scale"
   ],
-  "permissions": ["Shizuku (UID 2000)", "POST_NOTIFICATIONS"],
-  "capabilities": ["display.mode", "display.scale", "display.refresh", "display.ddc", "display.high_refresh"],
+  "permissions": [
+    "Shizuku (UID 2000)",
+    "POST_NOTIFICATIONS"
+  ],
+  "capabilities": [
+    "display.mode",
+    "display.scale",
+    "display.refresh",
+    "display.ddc",
+    "display.high_refresh"
+  ],
   "minCoreApiVersion": 1,
-  "requiredCapabilities": {"shizuku": 1, "display.management": 1, "display.dex_session": 1, "display.power": 1, "resources": 2, "recovery": 2, "tutorial": 1, "diagnostics": 1},
+  "requiredCapabilities": {
+    "shizuku": 1,
+    "display.management": 1,
+    "display.dex_session": 1,
+    "display.power": 1,
+    "resources": 2,
+    "recovery": 2,
+    "tutorial": 1,
+    "diagnostics": 1
+  },
   "minSdk": 31,
   "releaseNotes": {
     "version": "1.2.0",
@@ -36,20 +54,6 @@
         "improvements": [
           "Streamlined the Display Control UI by removing redundant technical status lines, keeping responsive two-column layout, Keep/Cancel controls with revert countdown, and clean header FPS display.",
           "Retained Qualcomm High Refresh and external display pacing controls while moving technical diagnostics into Bug Report."
-        ]
-      },
-      "vi": {
-        "features": [
-          "Chuẩn hóa các mức độ phân giải logic DeX (HD, Full HD, 2K, 4K), tùy chọn tỷ lệ màn hình và tinh chỉnh DPI từ 25% đến 200%.",
-          "Bổ sung tooltip danh sách chế độ hiển thị hỗ trợ ở tiêu đề Thiết bị hiển thị và thống nhất ô chọn chỉ đọc cho các màn hình không chỉnh trực tiếp."
-        ],
-        "fixes": [
-          "Cải thiện độ ổn định điều khiển màn hình DeX, nhận diện thiết bị trên DeX có dây, Miracast, DeX nội bộ, DeX Web, màn hình điện thoại và cập nhật giao diện tức thời ngay sau khi áp dụng.",
-          "Tự đánh thức màn hình điện thoại trước khi thay đổi tần số quét hoặc bật/tắt Samsung High Refresh; giữ Samsung High Refresh hoạt động độc lập."
-        ],
-        "improvements": [
-          "Tinh giản giao diện điều khiển màn hình bằng cách loại bỏ các dòng trạng thái kỹ thuật thừa, giữ bố cục hai cột thích ứng, nút Giữ/Hủy kèm đếm ngược hoàn tác và hiển thị FPS gọn ở tiêu đề.",
-          "Giữ nguyên cơ chế Qualcomm High Refresh cùng nguồn nhịp màn hình ngoài và chuyển đầy đủ thông tin chẩn đoán kỹ thuật vào Báo cáo lỗi."
         ]
       }
     }

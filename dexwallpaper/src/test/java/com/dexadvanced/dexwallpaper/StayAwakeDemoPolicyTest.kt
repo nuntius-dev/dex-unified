@@ -94,15 +94,15 @@ class StayAwakeDemoPolicyTest {
         assertFalse(WallpaperLogic.WATCHDOG_ENABLED)
         val psOut = """
             PID NAME
-            1234 com.dexadvanced.app
-            5678 com.dexadvanced.app:dwp_probe
-            9012 com.dexadvanced.app:dwp_guard
+            1234 com.nuntius.dexunified
+            5678 com.nuntius.dexunified:dwp_probe
+            9012 com.nuntius.dexunified:dwp_guard
             9013 com.other.app:dwp_guard
-            9014 com.dexadvanced.app:dwp_guard_extra
+            9014 com.nuntius.dexunified:dwp_guard_extra
         """.trimIndent()
         assertEquals(
             listOf(9012),
-            StayAwakeDemoPolicy.parseWatchdogPids(psOut, "com.dexadvanced.app", selfPid = 5678),
+            StayAwakeDemoPolicy.parseWatchdogPids(psOut, "com.nuntius.dexunified", selfPid = 5678),
         )
     }
 

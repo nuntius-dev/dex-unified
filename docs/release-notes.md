@@ -15,7 +15,6 @@ focused on the host; describe module behavior in that module’s notes.
   to the new logical module version. The same notes go into the split APK, the
   Base catalog’s module entry, and the module-only index entry. Adding notes
   for the next compatible module version does not require rebuilding Base.
-- Supply Vietnamese (`vi`) and English (`en`) with every new release. Use
   `features`, `fixes`, and `improvements` for verified user-facing changes;
   use an empty list for a category with no changes. Use the intended release
   date in ISO `YYYY-MM-DD` form. Keep entries short and within the catalog’s
@@ -31,7 +30,6 @@ focused on the host; describe module behavior in that module’s notes.
       "fixes": [],
       "improvements": []
     },
-    "vi": {
       "features": ["Hiển thị cấu hình màn hình đã lưu."],
       "fixes": [],
       "improvements": []
@@ -53,7 +51,6 @@ Public GitHub Release titles and bodies are English-only for Stable releases
 and prereleases. The publisher renders only the verified `translations.en`
 from the accepted Base catalog. Any manually authored
 `docs/releases/<version>.md` fallback must also be English-only. This policy does
-not remove or change Vietnamese or other translations in the bundled APKs,
 OTA catalogs or module indexes; the app continues to display localized notes.
 
 ## Installed versions, offers, and history

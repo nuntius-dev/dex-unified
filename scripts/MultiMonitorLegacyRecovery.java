@@ -12,7 +12,7 @@ import java.util.concurrent.TimeUnit;
 
 /** ADB-only helper for the pointer journal left by Lab RC5/RC6. Never installed in the app. */
 public final class MultiMonitorLegacyRecovery {
-    private static final String PACKAGE = "com.dexadvanced.app.lab";
+    private static final String PACKAGE = "com.nuntius.dexunified.lab";
     private static final String DAEMON = PACKAGE + ":multi_monitor";
     private static final File DIRECTORY = new File("/data/local/tmp", PACKAGE + "-multimonitor-recovery");
 

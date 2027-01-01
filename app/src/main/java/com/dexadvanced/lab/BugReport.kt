@@ -376,7 +376,6 @@ internal fun BugReportContent(features: List<ModularFeature>, requestedError: St
             onDismiss = { draft = null },
             onReportOnGitHub = { target, content ->
                 val filename = GitHubBugReport.buildReportFilename(target, BuildConfig.VERSION_NAME)
-                val locale = context.resources.configuration.locales[0]
                 val deviceSummary = "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})"
                 val githubUrl = GitHubBugReport.buildGitHubIssueUrl(
                     target = target,
@@ -386,7 +385,6 @@ internal fun BugReportContent(features: List<ModularFeature>, requestedError: St
                     coreApi = CoreContract.CURRENT.apiVersion(),
                     deviceSummary = deviceSummary,
                     filename = filename,
-                    vietnamese = locale.language.equals("vi", ignoreCase = true),
                 )
                 pendingGitHub = PendingGitHubExport(filename, content, githubUrl)
                 val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)

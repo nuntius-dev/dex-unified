@@ -18,23 +18,6 @@
         "Auto-routes module-only publisher releases by releaseState (stable -> index.json, approved dev/alpha/beta/rc -> dev-index.json) while preserving shared SHA-256 APK storage and immutable Base catalogs.",
         "Keeps Developer Mode OFF strictly Stable-only with zero DEV notifications or auto-downgrades, and preserves Core 1.4.1 (API 2) along with all signature, SHA-256, and compatibility checks."
       ]
-    },
-    "vi": {
-      "features": [
-        "Bổ sung kiến trúc Module OTA hai kênh độc lập hỗ trợ đồng thời kênh Stable (index.json) và kênh DEV (dev-index.json) theo từng Base Build ID, luôn giữ một bản cài duy nhất cho mỗi module.",
-        "Cập nhật Module Center hiển thị một thẻ duy nhất cho mỗi module, cho phép chọn rõ bản Stable hoặc DEV và xem changelog từng kênh khi bật Chế độ nhà phát triển.",
-        "Bổ sung luồng Báo cáo trên GitHub tinh gọn trong Báo cáo lỗi: chỉ hiển thị Base/Core, module đang cài (Stable/DEV), module lỗi khởi tạo và module chưa cài có lỗi OTA/chẩn đoán, xem trước đúng nội dung file TXT đã lọc nhạy cảm rồi lưu file và mở trang tạo Issue trên GitHub mà không dùng backend hay token.",
-        "Bổ sung kiểm tra bản Base Acceptance (acceptance.json) khi bật Chế độ nhà phát triển để các bản Base thử nghiệm sau này cập nhật trực tiếp trên điện thoại."
-      ],
-      "fixes": [
-        "Ngăn bản module DEV ghi đè mục Stable trong index OTA, đồng thời bảo đảm lỗi hoặc thiếu dev-index.json không ảnh hưởng kênh Stable.",
-        "Loại bỏ các nút trùng chức năng trong Báo cáo lỗi: giao diện ngoài chỉ còn Xem trước báo cáo và Xóa báo cáo; hộp thoại xem trước chỉ giữ Đóng và Báo cáo trên GitHub.",
-        "Đóng gói đầy đủ các bản module Stable đã nghiệm thu (Display Control 1.2.0, Multi Monitor 1.2.1, Hình nền động DeX 0.2.3, Hiệu ứng con trỏ 0.1.2) để nâng cấp từ 0.4.36 bảo toàn mọi split đang cài mà không hạ cấp."
-      ],
-      "improvements": [
-        "Tự động điều hướng kênh phát hành module theo releaseState (stable -> index.json, dev/alpha/beta/rc đã phê duyệt -> dev-index.json), giữ kho APK theo SHA-256 và catalog Base bất biến.",
-        "Giữ chế độ phổ thông hoàn toàn chỉ hiện Stable, không gửi thông báo DEV hay tự hạ cấp khi tắt Chế độ nhà phát triển, đồng thời giữ nguyên Core 1.4.1 (API 2) cùng toàn bộ kiểm tra chữ ký, SHA-256 và tương thích."
-      ]
     }
   }
 }

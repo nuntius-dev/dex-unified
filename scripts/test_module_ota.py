@@ -15,7 +15,7 @@ BASE_NOTES = {"version": "0.4.32", "releaseDate": "2026-12-17",
               "translations": {"en": {"features": ["Base notes."]}}}
 CAMERA_NOTES = {"version": "0.1.0-dev.3", "releaseDate": "2026-12-17",
                 "translations": {"en": {"fixes": ["Camera viewer fix."]},
-                                 "vi": {"fixes": ["Sửa lỗi Camera Viewer."]}}}
+                                 "es": {"fixes": ["Sửa lỗi Camera Viewer."]}}}
 INDEX_KEYS = {
     "schemaVersion", "hostId", "sdkApiVersion", "buildId", "hostVersionCode", "hostVersionName",
     "hostSigningSha256", "signingMode", "core", "base", "moduleUpdateProtocol", "modules",
@@ -72,7 +72,7 @@ class ModuleOtaTest(unittest.TestCase):
             published.mkdir(parents=True)
             original_camera = {"id": "camera", "version": "0.1.0-dev.2", "releaseState": "dev"}
             original_display = {"id": "displaycontrol", "version": "1.0.0", "releaseState": "stable"}
-            base = dict(schemaVersion=3, hostId="com.dexadvanced.app", sdkApiVersion=1, buildId=build,
+            base = dict(schemaVersion=3, hostId="com.nuntius.dexunified", sdkApiVersion=1, buildId=build,
                         hostVersionCode=107, hostVersionName="0.4.32", hostSigningSha256=signer,
                         signingMode="persistent", core={"coreApiVersion": 2, "coreVersion": "1.4.1"},
                         base={"sha256": "d" * 64}, modules=[original_camera, original_display], releaseNotes=BASE_NOTES)
@@ -86,10 +86,10 @@ class ModuleOtaTest(unittest.TestCase):
             def fake_aapt(cmd, **_kwargs):
                 apk_name = pathlib.Path(cmd[-1]).name
                 if "camera" in apk_name:
-                    return "Package name=com.dexadvanced.app.camera id=85\n  resource 0x85010001 string/cam\n"
+                    return "Package name=com.nuntius.dexunified.camera id=85\n  resource 0x85010001 string/cam\n"
                 if "displaycontrol" in apk_name:
-                    return "Package name=com.dexadvanced.app.displaycontrol id=81\n  resource 0x81010001 string/dc\n"
-                return resource_table("com.dexadvanced.app", 0x7f)
+                    return "Package name=com.nuntius.dexunified.displaycontrol id=81\n  resource 0x81010001 string/dc\n"
+                return resource_table("com.nuntius.dexunified", 0x7f)
 
             with patch.object(catalog.subprocess, "check_output", side_effect=fake_aapt):
                 for old, version in ((original_camera, "0.1.0-dev.3"), (original_display, "1.0.1")):
@@ -149,7 +149,7 @@ class ModuleOtaTest(unittest.TestCase):
                 with zipfile.ZipFile(folder / "DexAdvanced-camera.apk", "w") as apk:
                     apk.writestr("AndroidManifest.xml", "unchanged manifest")
                     apk.writestr("assets/dexadvanced/modules/camera.json", json.dumps(module))
-            base = dict(schemaVersion=3, hostId="com.dexadvanced.app", sdkApiVersion=1, buildId=build,
+            base = dict(schemaVersion=3, hostId="com.nuntius.dexunified", sdkApiVersion=1, buildId=build,
                         hostVersionCode=107, hostVersionName="0.4.32", hostSigningSha256=signer,
                         signingMode="persistent", core={"coreApiVersion": 2, "coreVersion": "1.4.1",
                                                         "capabilities": {}},
@@ -158,8 +158,8 @@ class ModuleOtaTest(unittest.TestCase):
             catalog.write_json(target / "catalog.json", base)
             def fake_aapt(cmd, **_kwargs):
                 if pathlib.Path(cmd[-1]).name == "DexAdvanced-base.apk":
-                    return resource_table("com.dexadvanced.app", 0x7f)
-                return resource_table("com.dexadvanced.app.camera", 0x85)
+                    return resource_table("com.nuntius.dexunified", 0x7f)
+                return resource_table("com.nuntius.dexunified.camera", 0x85)
             with patch.object(catalog, "ROOT", root), patch.object(
                     catalog.subprocess, "check_output", side_effect=fake_aapt):
                 catalog.generate_module(candidate, candidate / "DexAdvanced-base.apk", target, build, "camera",
@@ -179,7 +179,7 @@ class ModuleOtaTest(unittest.TestCase):
             published = root / "catalog" / build
             published.mkdir(parents=True)
             modules = [dict(id=f"module{i}", version="1.0.0", releaseState="stable") for i in range(7)]
-            base = dict(schemaVersion=3, hostId="com.dexadvanced.app", sdkApiVersion=1, buildId=build,
+            base = dict(schemaVersion=3, hostId="com.nuntius.dexunified", sdkApiVersion=1, buildId=build,
                         hostVersionCode=108, hostVersionName="0.4.33", hostSigningSha256=signer,
                         signingMode="persistent", core={"coreApiVersion": 2, "coreVersion": "1.4.1"},
                         base={"sha256": "d" * 64}, modules=modules)
@@ -194,8 +194,8 @@ class ModuleOtaTest(unittest.TestCase):
                 for i in range(7):
                     if f"module{i}" in name:
                         pid = 0x80 + i
-                        return resource_table(f"com.dexadvanced.app.module{i}", pid)
-                return resource_table("com.dexadvanced.app", 0x7f)
+                        return resource_table(f"com.nuntius.dexunified.module{i}", pid)
+                return resource_table("com.nuntius.dexunified", 0x7f)
 
             with patch.object(catalog.subprocess, "check_output", side_effect=fake_aapt):
                 for i, previous in enumerate(modules):
@@ -239,7 +239,7 @@ class ModuleOtaTest(unittest.TestCase):
                 with zipfile.ZipFile(folder / "DexAdvanced-displaycontrol.apk", "w") as apk:
                     apk.writestr("AndroidManifest.xml", "unchanged manifest")
                     apk.writestr("assets/dexadvanced/modules/displaycontrol.json", json.dumps(meta))
-            base = dict(schemaVersion=3, hostId="com.dexadvanced.app", sdkApiVersion=1, buildId=build,
+            base = dict(schemaVersion=3, hostId="com.nuntius.dexunified", sdkApiVersion=1, buildId=build,
                         hostVersionCode=109, hostVersionName="0.4.34", hostSigningSha256=signer,
                         signingMode="persistent", core={"coreApiVersion": 2, "coreVersion": "1.4.1",
                                                         "capabilities": {}},
@@ -252,8 +252,8 @@ class ModuleOtaTest(unittest.TestCase):
             (ota / "latest.json").write_bytes(b"stable pointer")
             def fake_aapt(cmd, **_kwargs):
                 if pathlib.Path(cmd[-1]).name == "DexAdvanced-base.apk":
-                    return resource_table("com.dexadvanced.app", 0x7f)
-                return resource_table("com.dexadvanced.app.displaycontrol", 0x81)
+                    return resource_table("com.nuntius.dexunified", 0x7f)
+                return resource_table("com.nuntius.dexunified.displaycontrol", 0x81)
 
             # Without distributionApproved=True, stable -> dev is still rejected.
             unapproved = {k: v for k, v in new.items() if k != "distributionApproved"}
@@ -307,8 +307,8 @@ class ModuleOtaTest(unittest.TestCase):
                 id="poc_dynamic", title="PoC Dynamic", description="Dynamic test split",
                 category="other", entryClass="com.dexadvanced.lab.poc.PocFeatureEntry",
                 iconName="ic_menu", dependencies=["displaycontrol"],
-                titleTranslations={"vi": "PoC Động", "en": "PoC Dynamic"},
-                descriptionTranslations={"vi": "Module thử nghiệm động"},
+                titleTranslations={"es": "PoC Động", "en": "PoC Dynamic"},
+                descriptionTranslations={"es": "Module thử nghiệm động"},
                 version="0.1.0-dev.1", releaseState="dev", distributionApproved=True,
                 minSdk=31, minCoreApiVersion=2, requiredCapabilities={},
                 resources=[], permissions=[], capabilities=["poc.verify"],
@@ -323,7 +323,7 @@ class ModuleOtaTest(unittest.TestCase):
             with zipfile.ZipFile(candidate / "DexAdvanced-poc_dynamic.apk", "w") as apk:
                 apk.writestr("AndroidManifest.xml", "poc manifest")
                 apk.writestr("assets/dexadvanced/modules/poc_dynamic.json", json.dumps(new_mod))
-            base = dict(schemaVersion=3, hostId="com.dexadvanced.app", sdkApiVersion=1, buildId=build,
+            base = dict(schemaVersion=3, hostId="com.nuntius.dexunified", sdkApiVersion=1, buildId=build,
                         hostVersionCode=110, hostVersionName="0.4.35", hostSigningSha256=signer,
                         signingMode="persistent", core={"coreApiVersion": 2, "coreVersion": "1.4.1", "capabilities": {}},
                         base=catalog.apk_metadata(target, "DexAdvanced-base.apk"),
@@ -337,10 +337,10 @@ class ModuleOtaTest(unittest.TestCase):
             def fake_aapt(cmd, **_kwargs):
                 apk_name = pathlib.Path(cmd[-1]).name
                 if "base" in apk_name:
-                    return resource_table("com.dexadvanced.app", 0x7f)
+                    return resource_table("com.nuntius.dexunified", 0x7f)
                 if "displaycontrol" in apk_name:
-                    return resource_table("com.dexadvanced.app.displaycontrol", 0x80)
-                return resource_table("com.dexadvanced.app.poc_dynamic", 0x81)
+                    return resource_table("com.nuntius.dexunified.displaycontrol", 0x80)
+                return resource_table("com.nuntius.dexunified.poc_dynamic", 0x81)
 
             with patch.object(catalog, "ROOT", root), patch.object(catalog.subprocess, "check_output", side_effect=fake_aapt):
                 with self.assertRaisesRegex(ValueError, "ADD_MODULE"):
@@ -359,8 +359,8 @@ class ModuleOtaTest(unittest.TestCase):
             def colliding_aapt(cmd, **_kwargs):
                 apk_name = pathlib.Path(cmd[-1]).name
                 if "base" in apk_name:
-                    return resource_table("com.dexadvanced.app", 0x7f)
-                return resource_table("com.dexadvanced.app.collision", 0x80)
+                    return resource_table("com.nuntius.dexunified", 0x7f)
+                return resource_table("com.nuntius.dexunified.collision", 0x80)
 
             with patch.object(catalog, "ROOT", root), patch.object(
                     catalog.subprocess, "check_output", side_effect=colliding_aapt):
@@ -377,7 +377,7 @@ class ModuleOtaTest(unittest.TestCase):
             published.mkdir(parents=True)
             base_wp = dict(id="dexwallpaper", version="0.2.2", releaseState="stable")
             base_dc = dict(id="displaycontrol", version="1.2.0", releaseState="stable")
-            base = dict(schemaVersion=3, hostId="com.dexadvanced.app", sdkApiVersion=1, buildId=build,
+            base = dict(schemaVersion=3, hostId="com.nuntius.dexunified", sdkApiVersion=1, buildId=build,
                         hostVersionCode=121, hostVersionName="0.4.37", hostSigningSha256=signer,
                         signingMode="persistent", core={"coreApiVersion": 2, "coreVersion": "1.4.1"},
                         base={"sha256": "d" * 64}, modules=[base_wp, base_dc])
@@ -388,10 +388,10 @@ class ModuleOtaTest(unittest.TestCase):
             def fake_aapt(cmd, **_kwargs):
                 apk_name = pathlib.Path(cmd[-1]).name
                 if "dexwallpaper" in apk_name:
-                    return resource_table("com.dexadvanced.app.dexwallpaper", 0x86)
+                    return resource_table("com.nuntius.dexunified.dexwallpaper", 0x86)
                 if "displaycontrol" in apk_name:
-                    return resource_table("com.dexadvanced.app.displaycontrol", 0x81)
-                return resource_table("com.dexadvanced.app", 0x7f)
+                    return resource_table("com.nuntius.dexunified.displaycontrol", 0x81)
+                return resource_table("com.nuntius.dexunified", 0x7f)
 
             def publish_version(module_id, version, release_state, approved=True, body=b""):
                 art = root / f"art_{module_id}_{version}"
@@ -467,7 +467,7 @@ class ResourcePackageIdCollisionTest(unittest.TestCase):
             z.writestr("classes.dex", "base-122")
 
         bundled_entries = []
-        pkg_map = {str(base_dir / "DexAdvanced-base.apk"): ("com.dexadvanced.app", "0x7f")}
+        pkg_map = {str(base_dir / "DexAdvanced-base.apk"): ("com.nuntius.dexunified", "0x7f")}
         for idx, mod_id in enumerate(bundled_ids):
             meta = dict(
                 id=mod_id, title=mod_id.title(), description=f"{mod_id} module",
@@ -479,10 +479,10 @@ class ResourcePackageIdCollisionTest(unittest.TestCase):
                 z.writestr("AndroidManifest.xml", f"{mod_id}-manifest")
                 z.writestr(f"assets/dexadvanced/modules/{mod_id}.json", json.dumps(meta))
             bundled_entries.append(meta | catalog.apk_metadata(base_dir, apk_path.name))
-            pkg_map[str(apk_path)] = (f"com.dexadvanced.app.{mod_id}", f"0x{0x80 + idx:02x}")
+            pkg_map[str(apk_path)] = (f"com.nuntius.dexunified.{mod_id}", f"0x{0x80 + idx:02x}")
 
         base = dict(
-            schemaVersion=3, hostId="com.dexadvanced.app", sdkApiVersion=1, buildId=build,
+            schemaVersion=3, hostId="com.nuntius.dexunified", sdkApiVersion=1, buildId=build,
             hostVersionCode=122, hostVersionName="0.4.37", hostSigningSha256=self.SIGNER,
             signingMode="persistent", core={"coreApiVersion": 2, "coreVersion": "1.4.1", "capabilities": {}},
             base=catalog.apk_metadata(base_dir, "DexAdvanced-base.apk"),
@@ -511,10 +511,10 @@ class ResourcePackageIdCollisionTest(unittest.TestCase):
             z.writestr("classes.dex", body or f"{mod_id}-{version}-{pkg_id}".encode())
         entry = meta | catalog.apk_metadata(art, apk_path.name)
         catalog.write_json(art / "index.json", catalog.module_index(base, [entry]))
-        pkg_map[str(apk_path)] = (f"com.dexadvanced.app.{mod_id}", pkg_id)
+        pkg_map[str(apk_path)] = (f"com.nuntius.dexunified.{mod_id}", pkg_id)
         # Also map the published copy path under ota/module-updates/<build>/<sha>/<apk>
         pub_path = root / "ota" / "module-updates" / base["buildId"] / entry["sha256"] / apk_path.name
-        pkg_map[str(pub_path)] = (f"com.dexadvanced.app.{mod_id}", pkg_id)
+        pkg_map[str(pub_path)] = (f"com.nuntius.dexunified.{mod_id}", pkg_id)
         return art, entry
 
     def _aapt_from_map(self, pkg_map):
@@ -526,7 +526,7 @@ class ResourcePackageIdCollisionTest(unittest.TestCase):
             if pkg_name is None:
                 return ""
             if pkg_name == "MISMATCH":
-                return f"Package name=com.dexadvanced.app.bad id={pkg_id.removeprefix('0x')}\n  resource 0x99010001 string/x\n"
+                return f"Package name=com.nuntius.dexunified.bad id={pkg_id.removeprefix('0x')}\n  resource 0x99010001 string/x\n"
             hex_no_prefix = pkg_id.removeprefix("0x")
             return f"Package name={pkg_name} id={hex_no_prefix}\n  resource 0x{hex_no_prefix}010001 string/title\n"
         return fake_aapt
@@ -642,7 +642,7 @@ class ResourcePackageIdCollisionTest(unittest.TestCase):
             (ota_dir / catalog.RESOURCE_PACKAGE_IDS_FILE).write_bytes(
                 catalog.encode_resource_reservations(
                     build,
-                    {"legacy_mod": {"packageId": "0x82", "resourcePackage": "com.dexadvanced.app.legacy_mod", "source": "ota"}},
+                    {"legacy_mod": {"packageId": "0x82", "resourcePackage": "com.nuntius.dexunified.legacy_mod", "source": "ota"}},
                     {"0x83": {"moduleId": "retired_mod", "reason": "APK may still be installed on user devices"}},
                 )
             )
@@ -719,7 +719,7 @@ class ResourcePackageIdCollisionTest(unittest.TestCase):
                 art, _ = self._make_candidate(root, base, module_id, "1.0.1", "stable", pkg_id, pkg_map)
                 rebuilt_base = art / "DexAdvanced-base.apk"
                 catalog.shutil.copyfile(base_dir / rebuilt_base.name, rebuilt_base)
-                pkg_map[str(rebuilt_base)] = ("com.dexadvanced.app", "0x7f")
+                pkg_map[str(rebuilt_base)] = ("com.nuntius.dexunified", "0x7f")
                 # Generation must not rely on a later publication check.
                 (base_dir / "DexAdvanced-displaycontrol.apk").unlink()
                 self.assertFalse((base_dir / "ota").exists())
@@ -790,12 +790,12 @@ class ResourcePackageIdCollisionTest(unittest.TestCase):
             apk = art / entry["filename"]
             def header_only(cmd, **kwargs):
                 if pathlib.Path(cmd[-1]) == apk:
-                    return "Package name=com.dexadvanced.app.new_mod id=82\n"
+                    return "Package name=com.nuntius.dexunified.new_mod id=82\n"
                 return self._aapt_from_map(pkg_map)(cmd, **kwargs)
             with patch.object(catalog.subprocess, "check_output", side_effect=header_only):
                 with self.assertRaisesRegex(ValueError, "malformed"):
                     catalog.publish_module(art, ota, build, "new_mod", self.SIGNER, aapt2="aapt2")
-            pkg_map[str(apk)] = ("com.dexadvanced.app.new_mod", "0x70")
+            pkg_map[str(apk)] = ("com.nuntius.dexunified.new_mod", "0x70")
             with patch.object(catalog.subprocess, "check_output", side_effect=self._aapt_from_map(pkg_map)):
                 with self.assertRaisesRegex(ValueError, "outside the dynamic split range"):
                     catalog.publish_module(art, ota, build, "new_mod", self.SIGNER, aapt2="aapt2")

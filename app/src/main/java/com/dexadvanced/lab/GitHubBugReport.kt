@@ -294,55 +294,29 @@ internal object GitHubBugReport {
         coreApi: Int,
         deviceSummary: String,
         filename: String,
-        vietnamese: Boolean,
     ): String {
         val versionPart = target.installedVersion ?: if (target.id == HOST_TARGET_ID) baseVersion else "not installed"
-        val body = if (vietnamese) {
-            buildString {
-                appendLine("### Thông tin thành phần")
-                appendLine("- Module: `${target.id}` (${target.displayName})")
-                appendLine("- Phiên bản: `$versionPart` (${target.channel})")
-                if (target.initFailed) appendLine("- Trạng thái khởi tạo: Lỗi khởi tạo module")
-                appendLine("- Base / Core: `$baseVersion` (`$baseBuildId`) · Core `$coreVersion` (API `$coreApi`)")
-                appendLine("- Thiết bị: ${DiagnosticLog.redact(deviceSummary)}")
-                appendLine()
-                appendLine("### Mô tả lỗi (người dùng tự điền)")
-                appendLine("<!-- Mô tả ngắn gọn lỗi xảy ra -->")
-                appendLine()
-                appendLine("### Các bước tái hiện")
-                appendLine("1. ")
-                appendLine("2. ")
-                appendLine()
-                appendLine("### Kết quả mong đợi / Kết quả thực tế")
-                appendLine("- Mong đợi: ")
-                appendLine("- Thực tế: ")
-                appendLine()
-                appendLine("### File báo cáo chẩn đoán TXT")
-                appendLine("<!-- Vui lòng đính kèm file TXT đã lưu: $filename -->")
-            }
-        } else {
-            buildString {
-                appendLine("### Component information")
-                appendLine("- Module: `${target.id}` (${target.displayName})")
-                appendLine("- Version: `$versionPart` (${target.channel})")
-                if (target.initFailed) appendLine("- Init status: Module initialization failed")
-                appendLine("- Base / Core: `$baseVersion` (`$baseBuildId`) · Core `$coreVersion` (API `$coreApi`)")
-                appendLine("- Device: ${DiagnosticLog.redact(deviceSummary)}")
-                appendLine()
-                appendLine("### What happened (fill in)")
-                appendLine("<!-- Describe the issue you experienced -->")
-                appendLine()
-                appendLine("### Steps to reproduce")
-                appendLine("1. ")
-                appendLine("2. ")
-                appendLine()
-                appendLine("### Expected vs Actual behavior")
-                appendLine("- Expected: ")
-                appendLine("- Actual: ")
-                appendLine()
-                appendLine("### Diagnostic TXT report")
-                appendLine("<!-- Please attach the saved TXT report file: $filename -->")
-            }
+        val body = buildString {
+            appendLine("### Component information")
+            appendLine("- Module: `" + target.id + "` (" + target.displayName + ")")
+            appendLine("- Version: `" + versionPart + "` (" + target.channel + ")")
+            if (target.initFailed) appendLine("- Init status: Module initialization failed")
+            appendLine("- Base / Core: `" + baseVersion + "` (`" + baseBuildId + "`) · Core `" + coreVersion + "` (API " + coreApi + ")")
+            appendLine("- Device: " + DiagnosticLog.redact(deviceSummary))
+            appendLine()
+            appendLine("### Problem description (fill in)")
+            appendLine("<!-- Briefly describe what happened. -->")
+            appendLine()
+            appendLine("### Steps to reproduce")
+            appendLine("1. ")
+            appendLine("2. ")
+            appendLine()
+            appendLine("### Expected / actual result")
+            appendLine("- Expected: ")
+            appendLine("- Actual: ")
+            appendLine()
+            appendLine("### Diagnostic TXT report")
+            appendLine("<!-- Please attach the saved TXT file: " + filename + " -->")
         }
         val encoded = URLEncoder.encode(body, StandardCharsets.UTF_8.name())
         return "$GITHUB_NEW_ISSUE_URL?body=$encoded"

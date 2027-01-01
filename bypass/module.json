@@ -6,11 +6,29 @@
   "distributionApproved": true,
   "description": "Set charge limits and automate battery protection during wired DeX.",
   "entryClass": "com.dexadvanced.lab.bypass.BypassFeatureEntry",
-  "resources": ["power.battery.protection"],
-  "permissions": ["Shizuku (UID 2000)", "POST_NOTIFICATIONS"],
-  "capabilities": ["battery.power_monitor", "battery.protection_limit", "battery.wired_dex_auto"],
+  "resources": [
+    "power.battery.protection"
+  ],
+  "permissions": [
+    "Shizuku (UID 2000)",
+    "POST_NOTIFICATIONS"
+  ],
+  "capabilities": [
+    "battery.power_monitor",
+    "battery.protection_limit",
+    "battery.wired_dex_auto"
+  ],
   "minCoreApiVersion": 1,
-  "requiredCapabilities": {"battery.protection": 1, "battery.telemetry": 1, "display.wired": 1, "resources": 2, "recovery": 1, "notifications": 1, "tutorial": 1, "diagnostics": 1},
+  "requiredCapabilities": {
+    "battery.protection": 1,
+    "battery.telemetry": 1,
+    "display.wired": 1,
+    "resources": 2,
+    "recovery": 1,
+    "notifications": 1,
+    "tutorial": 1,
+    "diagnostics": 1
+  },
   "minSdk": 31,
   "releaseNotes": {
     "version": "1.1.0",
@@ -25,17 +43,6 @@
         "improvements": [
           "Aligned card borders, 12 dp corners, 18 dp padding, and responsive two-column spacing (24 dp wide / 14 dp stacked) with Display Control across Light and Dark themes.",
           "Preserved all Samsung Maximum Battery Protection charge limit, wired DeX automation, recovery lease, and guided tutorial features."
-        ]
-      },
-      "vi": {
-        "features": [
-          "Thiết kế lại thẻ Công suất pin với ô công suất sạc/xả động thống nhất (P = U × I) và thanh tiến trình phần trăm pin Material 3.",
-          "Bổ sung điện áp pin (V), số chu kỳ pin và sức khỏe pin (SOH) thực tế kèm Hover Tooltip giải thích rõ nguồn dữ liệu."
-        ],
-        "fixes": [],
-        "improvements": [
-          "Đồng bộ viền thẻ 1 dp, bo góc 12 dp, padding 18 dp và bố cục 2 cột responsive (ngang 24 dp / dọc 14 dp) theo Display Control trên giao diện Sáng/Tối.",
-          "Giữ nguyên toàn bộ giới hạn sạc Samsung Maximum Battery Protection, tự động bảo vệ pin khi dùng DeX có dây, cơ chế khôi phục và hướng dẫn."
         ]
       }
     }

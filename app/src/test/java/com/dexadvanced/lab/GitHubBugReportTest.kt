@@ -335,8 +335,7 @@ class GitHubBugReportTest {
             coreVersion = "1.4.1",
             coreApi = 2,
             deviceSummary = "samsung SM-S928B, Android 17 (API 37)",
-            filename = filename,
-            vietnamese = true,
+            filename = filename
         )
         assertTrue(urlVi.startsWith("https://github.com/bjendaik/DexAdvanced/issues/new?body="))
         assertFalse("User must write the title manually", urlVi.contains("title="))
@@ -354,8 +353,7 @@ class GitHubBugReportTest {
             coreVersion = "1.4.1",
             coreApi = 2,
             deviceSummary = "samsung SM-S928B, Android 17 (API 37)",
-            filename = filename,
-            vietnamese = false,
+            filename = filename
         )
         val decodedEn = URLDecoder.decode(urlEn.substringAfter("body="), StandardCharsets.UTF_8.name())
         assertTrue(decodedEn.contains("Please attach the saved TXT report file: $filename"))

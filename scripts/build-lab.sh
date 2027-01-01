@@ -13,8 +13,6 @@ if [[ -n "$LAB_KEYSTORE_BASE64$LAB_KEYSTORE_PASSWORD$LAB_KEY_ALIAS$LAB_KEY_PASSW
   fi
   printf '%s' "$LAB_KEYSTORE_BASE64" | base64 --decode > "$key"
   mode=persistent
-  if [[ -z "${LAB_SPEN_SDK_DIR:-}" ]]; then
-    echo "::error::A fixed-signature Lab build must include S Pen. Configure SPEN_SDK_BASE64."
     exit 1
   fi
 else
@@ -59,7 +57,7 @@ fetch_optional_ota_file() {
 }
 
 fetch_ota_context() {
-  local ota_url="https://raw.githubusercontent.com/bjendaik/DexAdvanced/ota-catalog/module-updates/$target_base"
+  local ota_url=""
   mkdir -p "$work/target/ota"
   for meta_file in index.json dev-index.json resource-package-ids.json; do
     fetch_optional_ota_file "$ota_url/$meta_file" "$work/target/ota/$meta_file"
@@ -98,7 +96,7 @@ if [[ "$build_mode" == module-only ]]; then
   id="$target_base"
   verify_splits=(base "$module_id")
   mkdir -p "$work/target" "$work/candidate"
-  target_url="https://raw.githubusercontent.com/bjendaik/DexAdvanced/ota-catalog/catalog/$target_base"
+  target_url=""
   for filename in catalog.json DexAdvanced-base.apk "DexAdvanced-$module_id.apk"; do
     curl -fsS --retry 3 "$target_url/$filename" -o "$work/target/$filename"
   done
@@ -118,7 +116,7 @@ elif [[ "$build_mode" == add-module ]]; then
   module_ids+=("$module_id")
   verify_splits=(base "${module_ids[@]}")
   mkdir -p "$work/target" "$work/candidate"
-  target_url="https://raw.githubusercontent.com/bjendaik/DexAdvanced/ota-catalog/catalog/$target_base"
+  target_url=""
   curl -fsS --retry 3 "$target_url/catalog.json" -o "$work/target/catalog.json"
   curl -fsS --retry 3 "$target_url/DexAdvanced-base.apk" -o "$work/target/DexAdvanced-base.apk"
   for existing in $(python3 -c 'import json,sys; print(" ".join(m["id"] for m in json.load(open(sys.argv[1]))["modules"]))' "$work/target/catalog.json"); do
@@ -157,7 +155,7 @@ PY
    for split in "${verify_splits[@]}"; do
     apk="$folder/DexAdvanced-$split.apk"
     "$tools/aapt2" dump badging "$apk" > "$work/badging"
-     grep -F "package: name='com.dexadvanced.app' versionCode='$code' versionName='$version'" "$work/badging"
+     grep -F "package: name='com.nuntius.dexunified' versionCode='$code' versionName='$version'" "$work/badging"
      if grep -F 'application-debuggable' "$work/badging"; then exit 1; fi
     if [[ "$split" == base ]]; then
       grep -F 'launchable-activity:' "$work/badging"

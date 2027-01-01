@@ -275,7 +275,7 @@ class CursorFxDev9Test {
               Surface: shown=true mDrawState=HAS_DRAWN mLastHidden=false
               isOnScreen=true isVisible=true
             Window #1 Window{bb22 u0 DexAdvancedCursorFx}:
-              mDisplayId=24 package=com.dexadvanced.app
+              mDisplayId=24 package=com.nuntius.dexunified
               mAttrs={(0,0)(2560x1440) ty=APPLICATION_OVERLAY fl=0x1820138}
               Frames: frame=[0,0][2560,1440]
               mIsForceHiddenNonSystemOverlayWindow=false mPolicyVisibility=true mAppOpVisibility=true
@@ -320,7 +320,7 @@ class CursorFxDev9Test {
         // App Drawer closes -> ONLY normal Desktop Launcher (Window #2, BELOW DexAdvancedCursorFx!) remains -> FULL_OVERLAY!
         val dumpClosed = """
             Window #1 Window{bb22 u0 DexAdvancedCursorFx}:
-              mDisplayId=24 package=com.dexadvanced.app
+              mDisplayId=24 package=com.nuntius.dexunified
               mAttrs={(0,0)(2560x1440) ty=APPLICATION_OVERLAY fl=0x1820138}
               Frames: frame=[0,0][2560,1440]
               mIsForceHiddenNonSystemOverlayWindow=false mPolicyVisibility=true mAppOpVisibility=true
@@ -371,7 +371,7 @@ class CursorFxDev9Test {
               touchable region=SkRegion((0,1368,2560,1440))
               Surface: shown=true mDrawState=HAS_DRAWN isOnScreen=true isVisible=true
             Window #1 Window{c1 u0 DexAdvancedCursorFx}:
-              mDisplayId=31 package=com.dexadvanced.app
+              mDisplayId=31 package=com.nuntius.dexunified
               Frames: frame=[0,0][2560,1440]
               Surface: shown=true mDrawState=HAS_DRAWN isOnScreen=true isVisible=true
         """.trimIndent()
@@ -391,7 +391,7 @@ class CursorFxDev9Test {
               touchable region=SkRegion((40,360,1140,1368)(0,1368,2560,1440))
               Surface: shown=true mDrawState=HAS_DRAWN isOnScreen=true isVisible=true
             Window #1 Window{c1 u0 DexAdvancedCursorFx}:
-              mDisplayId=31 package=com.dexadvanced.app
+              mDisplayId=31 package=com.nuntius.dexunified
               Frames: frame=[0,0][2560,1440]
               Surface: shown=true mDrawState=HAS_DRAWN isOnScreen=true isVisible=true
         """.trimIndent()
@@ -438,7 +438,7 @@ class CursorFxDev9Test {
               Frames: frame=[0,0][2560,1440]
               Surface: shown=true alpha=0.0 mDrawState=HAS_DRAWN isOnScreen=true isVisible=true
             Window #4 Window{c1 u0 DexAdvancedCursorFx}:
-              mDisplayId=24 package=com.dexadvanced.app
+              mDisplayId=24 package=com.nuntius.dexunified
               Frames: frame=[0,0][2560,1440]
               Surface: shown=true mDrawState=HAS_DRAWN isOnScreen=true isVisible=true
         """.trimIndent()
@@ -457,7 +457,7 @@ class CursorFxDev9Test {
               mAttrs={(0,0)(wrapxwrap) ty=2024 fl=0x1820120}
               Surface: shown=true mDrawState=HAS_DRAWN isOnScreen=true isVisible=true
             Window #1 Window{c1 u0 DexAdvancedCursorFx}:
-              mDisplayId=24 package=com.dexadvanced.app
+              mDisplayId=24 package=com.nuntius.dexunified
               Frames: frame=[0,0][2560,1440]
               Surface: shown=true mDrawState=HAS_DRAWN isOnScreen=true isVisible=true
         """.trimIndent()

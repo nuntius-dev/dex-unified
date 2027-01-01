@@ -18,10 +18,10 @@ class AppLanguageTest {
 
     @Test
     fun legacyPreferenceStillLocalizesHostTooltipsAndCoreNotifications() {
-        app.getSharedPreferences("language", Context.MODE_PRIVATE).edit().putString("tag", "vi").commit()
+        app.getSharedPreferences("language", Context.MODE_PRIVATE).edit().putString("tag", "es").commit()
 
         val localized = AppLocales.localizedContext(app)
-        assertEquals("vi", AppLocales.currentTag(app))
+        assertEquals("es", AppLocales.currentTag(app))
         assertEquals("Ngôn ngữ", localized.getString(R.string.app_language))
         assertEquals(
             "Hoạt động DeX Advanced",
@@ -30,8 +30,8 @@ class AppLanguageTest {
     }
 
     @Test
-    @Config(qualifiers = "vi-rVN")
-    fun explicitEnglishOverridesVietnameseAndSystemFollowsItAgain() {
+    @Config(qualifiers = "es-rES")
+    fun explicitEnglishOverridesSpanishAndSystemFollowsItAgain() {
         AppLocales.apply(app, "en", null)
         assertEquals("en", AppLocales.currentTag(app))
         assertEquals("Language", AppLocales.localizedContext(app).getString(R.string.app_language))
@@ -49,7 +49,7 @@ class AppLanguageTest {
     }
 
     @Test
-    @Config(sdk = [34], qualifiers = "vi-rVN")
+    @Config(sdk = [34], qualifiers = "es-rES")
     fun androidAppLanguageRemainsTheSourceOfTruth() {
         AppLocales.apply(app, "en", null)
         val manager = app.getSystemService(LocaleManager::class.java)

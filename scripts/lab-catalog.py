@@ -11,7 +11,7 @@ import subprocess
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-HOST = "com.dexadvanced.app"
+HOST = "com.nuntius.dexunified"
 MAX_APK = 64 * 1024 * 1024
 BASE_NOTES_ASSET = "assets/dexadvanced/base-release-notes.json"
 MAX_NOTES_BYTES = 12_000

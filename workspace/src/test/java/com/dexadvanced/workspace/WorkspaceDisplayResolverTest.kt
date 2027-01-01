@@ -115,7 +115,7 @@ class WorkspaceDisplayResolverTest {
                 type = WorkspaceDisplayResolver.TYPE_VIRTUAL,
                 stateOn = true,
                 name = "PhoneMirrorVirtual",
-                ownerPackageName = "com.dexadvanced.app",
+                ownerPackageName = "com.nuntius.dexunified",
                 layerStack = 5,
                 defaultLayerStack = 0,
             ),
@@ -126,7 +126,7 @@ class WorkspaceDisplayResolverTest {
             type = WorkspaceDisplayResolver.TYPE_VIRTUAL,
             stateOn = true,
             name = "DeX Web Desktop",
-            ownerPackageName = "com.dexadvanced.app",
+            ownerPackageName = "com.nuntius.dexunified",
             layerStack = 6,
             defaultLayerStack = 0,
         )

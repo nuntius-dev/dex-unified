@@ -64,7 +64,6 @@
     <string name="category_all">All</string>
     <string name="category_display">Display</string>
     <string name="category_battery">Battery</string>
-    <string name="category_pen">S Pen</string>
     <string name="category_other">Other</string>
     <string name="module_cancel_session">Cancel pending session</string>
     <string name="module_refresh_catalog">Try again</string>

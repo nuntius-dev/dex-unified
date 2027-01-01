@@ -1,8 +1,7 @@
 # DeX Advanced
 
-**DeX Advanced** (`com.dexadvanced.app`) is a modular Android toolkit for **Samsung DeX** and One UI on non-rooted devices. Customize external displays, manage app workspaces, mirror your phone, stream DeX to a browser, monitor battery health and charging, and personalize your desktop.
+**DeX Advanced** (`com.nuntius.dexunified`) is a modular Android toolkit for **Samsung DeX** and One UI on non-rooted devices. Customize external displays, manage app workspaces, mirror your phone, stream DeX to a browser, monitor battery health and charging, and personalize your desktop.
 
-Install the Base APK on **Android 12 (API 31) or later** (`arm64-v8a` and `x86_64`), then install or update individual features in **Module Center**. System-level controls use Shizuku in ADB shell mode; root is not required. The app supports English and Vietnamese.
 
 **Current Stable:** Base `0.4.37` (versionCode `122`), Core `1.4.1` (API `2`), **10 Stable modules** via bundled splits and independent OTA updates.
 
@@ -152,7 +151,6 @@ For work on modules or OTA, read [AGENTS.md](AGENTS.md) and the [module OTA guid
 
 - **Display Control (`:displaycontrol`):** Identifies displays by Display ID and hardware ID; supports Samsung High Refresh, Android display modes, or Qualcomm `IDisplayConfig` depending on firmware, with SurfaceFlinger pacing and automatic rollback on wired disconnect or after the 15-second confirmation timeout. Includes `TelemetryWidget`, `FloatingWidgetService`, and `BootReceiver`.
 - **Battery Protection (`:bypass`):** Sets charge limits from 20% to 100% manually or automatically when a wired external display is connected (when DeX Advanced is open and Shizuku is ready), logs changes before applying, and restores prior Samsung settings when unplugging or stopping via **Restore charging settings**.
-- **App shell (`:app`, `:core-shizuku`, `:core-notifications`):** Compose Material 3 UI with responsive bottom/left navigation (switches at `840dp`), side-by-side panels on **Display** (`≥ 560dp` content width), Light/Dark/System themes, Vietnamese & English UI, JSON settings backup/restore, and shared Shizuku state.
 
 ---
 

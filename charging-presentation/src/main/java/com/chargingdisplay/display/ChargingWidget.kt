@@ -15,7 +15,7 @@ class ChargingWidget : AppWidgetProvider() {
     }
 
     companion object {
-        const val OPEN_CHARGING = "com.dexadvanced.app.OPEN_CHARGING"
+        const val OPEN_CHARGING = "com.nuntius.dexunified.OPEN_CHARGING"
 
         fun openPanel(context: Context, code: Int): PendingIntent? {
             val launch = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return null

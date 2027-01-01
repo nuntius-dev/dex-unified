@@ -22,19 +22,6 @@
         ],
         "fixes": [],
         "improvements": []
-      },
-      "vi": {
-        "features": [
-          "Quản lý hồ sơ không gian làm việc (tạo, chỉnh sửa, sao chép, xóa và ghi nhớ hồ sơ đang chọn).",
-          "Hỗ trợ tối đa 5 ứng dụng mỗi hồ sơ với kéo thả và nút mũi tên sắp xếp thứ tự.",
-          "Thiết lập bố cục cửa sổ (Toàn màn hình, Hai cột, Ba cột, Một chính hai phụ, Bốn cửa sổ và Tùy chỉnh) cùng lựa chọn màn hình đích.",
-          "Mở không gian bằng cơ chế hai lượt giúp khôi phục và sắp xếp chính xác vị trí cửa sổ trên Samsung DeX.",
-          "Tự động mở hồ sơ khi vào Samsung DeX với kiểm tra sẵn sàng và delay 3 giây.",
-          "Thu nhỏ các cửa sổ đang hiển thị trên màn hình DeX đích xuống thanh tác vụ trước khi mở không gian thủ công hoặc tự động mà không đóng ứng dụng hay ảnh hưởng màn hình điện thoại.",
-          "Giao diện responsive Material 3 đồng bộ DexAdvanced, ngôn ngữ và tooltip song ngữ VI/EN cùng hỗ trợ xuất báo cáo chẩn đoán TXT."
-        ],
-        "fixes": [],
-        "improvements": []
       }
     }
   },

@@ -12,7 +12,6 @@ Phạm vi: **Module-only OTA (`add-module`)** (`cursorfx`) — giữ nguyên Bas
 
 ## Changelog
 
-### Tiếng Việt
 - Cải thiện độ ổn định của CursorFX.
 - Cải thiện xử lý lỗi Cursor API tạm thời.
 - Khắc phục các trường hợp mất phản hồi click chuột.

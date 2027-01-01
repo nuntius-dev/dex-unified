@@ -11,7 +11,6 @@ Phạm vi: **Module-only OTA** (`multimonitor`) — giữ nguyên Base `0.4.36` 
 
 ## Changelog
 
-### Tiếng Việt
 - Hỗ trợ kéo và thả cửa sổ ứng dụng giữa nhiều màn hình DeX.
 - Hỗ trợ bật/tắt di chuyển chuột sang màn hình chính ngay trong DexAdvanced.
 - Đồng bộ hai chiều với Samsung DeX Settings.

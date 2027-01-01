@@ -66,7 +66,7 @@ if ($sdk) {
 
 function Assert-Apk([string]$apk, [string]$split) {
     $badging = & $aapt dump badging $apk 2>$null
-    if ($LASTEXITCODE -ne 0 -or -not ($badging -match "^package: name='com.dexadvanced.app' versionCode='$code' versionName='$version'")) {
+    if ($LASTEXITCODE -ne 0 -or -not ($badging -match "^package: name='com.nuntius.dexunified' versionCode='$code' versionName='$version'")) {
         throw "${apk}: expected DeX Advanced package $version (code $code)"
     }
     if ($split -eq "base") {

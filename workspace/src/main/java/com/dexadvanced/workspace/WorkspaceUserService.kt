@@ -161,7 +161,7 @@ class WorkspaceUserService @JvmOverloads constructor(
                 if (!ai.enabled || !ai.exported) continue
                 val pkg = ai.packageName ?: continue
                 val cls = ai.name ?: continue
-                if (pkg == "com.dexadvanced.app") continue
+                if (pkg == "com.nuntius.dexunified") continue
                 val key = "$pkg/$cls"
                 if (!seen.add(key)) continue
                 val label = runCatching { ri.loadLabel(pm)?.toString()?.trim() }.getOrNull()
@@ -198,7 +198,7 @@ class WorkspaceUserService @JvmOverloads constructor(
                     val line = rawLine.trim()
                     if (!line.contains("/") || line.startsWith("priority=") || line.contains(" ")) continue
                     val (pkg, cls) = WorkspaceTaskParser.splitComponent(line)
-                    if (pkg.isEmpty() || cls.isEmpty() || pkg == "com.dexadvanced.app") continue
+                    if (pkg.isEmpty() || cls.isEmpty() || pkg == "com.nuntius.dexunified") continue
                     val key = "$pkg/$cls"
                     if (!seen.add(key)) continue
                     val label = if (pm != null) {

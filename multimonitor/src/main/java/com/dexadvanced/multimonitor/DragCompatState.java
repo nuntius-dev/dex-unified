@@ -25,7 +25,7 @@ final class DragCompatState {
 
     static boolean eligible(String value) {
         return validPackage(value) && !Set.of("com.android.systemui", "com.sec.android.app.launcher",
-                "com.android.launcher3", "com.dexadvanced.app", "com.dexadvanced.app.lab").contains(value);
+                "com.android.launcher3", "com.nuntius.dexunified", "com.nuntius.dexunified.lab").contains(value);
     }
 
     static DragCompatState parse(String output) {

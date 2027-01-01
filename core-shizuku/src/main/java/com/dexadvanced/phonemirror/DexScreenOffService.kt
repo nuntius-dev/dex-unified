@@ -219,7 +219,7 @@ class DexScreenOffService : Service(), DisplayManager.DisplayListener {
     }
 
     companion object {
-        const val OPEN_SCREEN_POWER = "com.dexadvanced.app.lab.OPEN_SCREEN_POWER"
+        const val OPEN_SCREEN_POWER = "com.nuntius.dexunified.lab.OPEN_SCREEN_POWER"
         const val RESOURCE_OWNER = "phone-screen"
         private const val PREFS_NAME = "phonemirror_prefs"
         private const val KEY_DEX_ALWAYS_SCREEN_OFF = "dex_always_screen_off"

@@ -355,7 +355,7 @@ public final class DisplayPanel implements DisplayManager.DisplayListener {
 
         // Card 2: Display Settings (heading row with right-aligned countdown + 4 pickers + unified 4-button row)
         LinearLayout settingsCard = Ui.card(columns.right, surface, cardBorder);
-        String settingsTitle = isVietnameseUi() ? "Cấu hình hiển thị" : "Display Settings";
+        String settingsTitle = isSpanishUi() ? "Ajustes de pantalla" : "Display Settings";
         LinearLayout settingsHeaderRow = new LinearLayout(panelContext);
         settingsHeaderRow.setOrientation(LinearLayout.HORIZONTAL);
         settingsHeaderRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -748,10 +748,10 @@ public final class DisplayPanel implements DisplayManager.DisplayListener {
                 modes.addAll(pacingChoices);
             }
         }
-        return formatSupportedModesTooltip(name, modes, isVietnameseUi());
+        return formatSupportedModesTooltip(name, modes, isSpanishUi());
     }
 
-    static String formatSupportedModesTooltip(String displayName, List<ModeSpec> modes, boolean vietnamese) {
+    static String formatSupportedModesTooltip(String displayName, List<ModeSpec> modes, boolean spanish) {
         if (modes == null || modes.isEmpty()) return "";
         var grouped = new java.util.TreeMap<Long, List<Float>>((a, b) -> {
             int aw = (int) (a >>> 32), ah = (int) (a & 0xFFFFFFFFL);
@@ -779,7 +779,7 @@ public final class DisplayPanel implements DisplayManager.DisplayListener {
         StringBuilder sb = new StringBuilder();
         String title = displayName == null ? "" : displayName.trim();
         if (!title.isEmpty()) sb.append(title).append("\n\n");
-        sb.append(vietnamese ? "Chế độ màn hình hỗ trợ" : "Supported display modes").append("\n\n");
+        sb.append(spanish ? "Modos de pantalla compatibles" : "Supported display modes").append("\n\n");
         boolean firstLine = true;
         for (var entry : grouped.entrySet()) {
             long key = entry.getKey();
@@ -868,7 +868,7 @@ public final class DisplayPanel implements DisplayManager.DisplayListener {
             var labels = available.stream().map(b -> {
                 String n = b.getString("name", "");
                 if ("ANDROID_READONLY".equals(b.getString("source"))) {
-                    return n + (isVietnameseUi() ? " (chỉ đọc)" : " (read-only)");
+                    return n + (isSpanishUi() ? " (solo lectura)" : " (read-only)");
                 }
                 return n;
             }).collect(java.util.stream.Collectors.toList());
@@ -1025,7 +1025,7 @@ public final class DisplayPanel implements DisplayManager.DisplayListener {
         var state = app.shizuku.snapshot();
         if (readOnlyWarning != null) {
             if (selected != null && !selected.getBoolean("identityVerified", true)) {
-                readOnlyWarning.setText((isVietnameseUi() ? "Chế độ chỉ đọc · " : "Read-only · ")
+                readOnlyWarning.setText((isSpanishUi() ? "Chế độ chỉ đọc · " : "Read-only · ")
                         + selected.getString("identityReason", "Unverified identity"));
                 readOnlyWarning.setVisibility(View.VISIBLE);
             } else {
@@ -1047,8 +1047,8 @@ public final class DisplayPanel implements DisplayManager.DisplayListener {
             String modeLabel = wireless
                     ? (host.getString(R.string.display_virtual_mode) + " ")
                     : (physicalSignal != null
-                            ? (isVietnameseUi() ? "Tín hiệu vật lý · " : "Physical signal · ")
-                            : (isVietnameseUi() ? "Mode Android · " : "Android mode · "));
+                            ? (isSpanishUi() ? "Señal física · " : "Physical signal · ")
+                            : (isSpanishUi() ? "Modo Android · " : "Android mode · "));
             String activeModeText = physicalSignal != null
                     ? physicalSignal.width() + " × " + physicalSignal.height() + " @ " + RefreshRateMonitor.hz(physicalSignal.hz()) + " Hz"
                     : RefreshRateMonitor.resolution(RefreshRateMonitor.active(selected));
@@ -1086,7 +1086,7 @@ public final class DisplayPanel implements DisplayManager.DisplayListener {
         syncing = wasSyncing;
     }
 
-    private boolean isVietnameseUi() {
+    private boolean isSpanishUi() {
         var locale = com.dexadvanced.notifications.AppLocales.localizedContext(host)
                 .getResources().getConfiguration().getLocales().get(0);
         return locale != null && "vi".equalsIgnoreCase(locale.getLanguage());
@@ -1132,7 +1132,7 @@ public final class DisplayPanel implements DisplayManager.DisplayListener {
             app.diagnostics.log("dialog.show failed · " + e.getClass().getSimpleName());
             onUnavailable.run();
             if (visible && !host.isDestroyed() && !host.isFinishing()) {
-                Toast.makeText(host, isVietnameseUi()
+                Toast.makeText(host, isSpanishUi()
                         ? "Không thể mở hộp thoại xác nhận; hãy thử lại"
                         : "Unable to open confirmation dialog; please try again", Toast.LENGTH_SHORT).show();
             }
@@ -1887,9 +1887,9 @@ public final class DisplayPanel implements DisplayManager.DisplayListener {
         if (!message.isEmpty()) Toast.makeText(host, message, Toast.LENGTH_LONG).show();
     }
 
-    static String formatRevertCountdown(long seconds, boolean vietnamese) {
+    static String formatRevertCountdown(long seconds, boolean spanish) {
         long clamped = Math.max(0L, seconds);
-        return vietnamese ? "Hoàn tác sau " + clamped + " giây" : "Reverting in " + clamped + "s";
+        return spanish ? "Revirtiendo en " + clamped + " s" : "Reverting in " + clamped + "s";
     }
 
     private void renderConfirmation() {
@@ -1922,7 +1922,7 @@ public final class DisplayPanel implements DisplayManager.DisplayListener {
         if (cancelMode != null) cancelMode.setEnabled(trial.canAnswer(now));
         if (confirmationTime != null) {
             long seconds = (left + 999) / 1000;
-            confirmationTime.setText(formatRevertCountdown(seconds, isVietnameseUi()));
+            confirmationTime.setText(formatRevertCountdown(seconds, isSpanishUi()));
             if (confirmationTime.getVisibility() != View.VISIBLE) {
                 confirmationTime.setVisibility(View.VISIBLE);
             }

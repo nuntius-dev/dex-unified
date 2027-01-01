@@ -14,10 +14,10 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 public final class InstallStatusReceiver extends BroadcastReceiver {
-    static final String ACTION = "com.dexadvanced.app.INSTALL_STATUS";
-    static final String MODULE_ACTION = "com.dexadvanced.app.MODULE_INSTALL_STATUS";
-    static final String EXTRA_OPEN_MODULE = "com.dexadvanced.app.OPEN_INSTALLED_MODULE";
-    static final String EXTRA_PIN_MODULES = "com.dexadvanced.app.PIN_INSTALLED_MODULES";
+    static final String ACTION = "com.nuntius.dexunified.INSTALL_STATUS";
+    static final String MODULE_ACTION = "com.nuntius.dexunified.MODULE_INSTALL_STATUS";
+    static final String EXTRA_OPEN_MODULE = "com.nuntius.dexunified.OPEN_INSTALLED_MODULE";
+    static final String EXTRA_PIN_MODULES = "com.nuntius.dexunified.PIN_INSTALLED_MODULES";
     private static final String PENDING_OPEN = "pending_open_module";
     record Confirmation(int sessionId, Intent intent) {}
     private static final AtomicReference<Confirmation> updateConfirmation = new AtomicReference<>();

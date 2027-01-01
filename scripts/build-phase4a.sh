@@ -48,7 +48,7 @@ PY
   for split in base testmodule conflictmodule freemodule; do
     apk="$folder/DexAdvancedLab-$split.apk"
     "$tools/aapt2" dump badging "$apk" > "$work/badging"
-    grep -F "package: name='com.dexadvanced.app.lab' versionCode='$code'" "$work/badging"
+    grep -F "package: name='com.nuntius.dexunified.lab' versionCode='$code'" "$work/badging"
     if [[ "$split" == base ]]; then
       grep -F 'launchable-activity:' "$work/badging"
     else
@@ -71,7 +71,7 @@ modules=[]
 for id,res in [("testmodule","mock.display"),("conflictmodule","mock.display"),("freemodule","mock.camera")]:
     apk=folder/("DexAdvancedLab-"+id+".apk")
     modules.append(dict(id=id,filename=apk.name,version=version,minSdk=31,resources=[res],size=apk.stat().st_size,sha256=hashlib.sha256(apk.read_bytes()).hexdigest()))
-catalog=dict(schemaVersion=2,hostId="com.dexadvanced.app.lab",sdkApiVersion=1,buildId=build,hostVersionCode=code,hostSigningSha256=signer,modules=modules)
+catalog=dict(schemaVersion=2,hostId="com.nuntius.dexunified.lab",sdkApiVersion=1,buildId=build,hostVersionCode=code,hostSigningSha256=signer,modules=modules)
 (folder/"catalog.json").write_text(json.dumps(catalog,indent=2)+"\n")
 PY
 done
@@ -82,7 +82,7 @@ keytool -genkeypair -keystore "$work/wrong.p12" -storetype PKCS12 -alias wrong -
 wrong="$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$work/wrong-cert")"
 [[ "$wrong" =~ ^[a-f0-9]{64}$ && "$wrong" != "$previous_signer" ]]
 "$tools/aapt2" dump badging dist/negative/DexAdvancedLab-testmodule-wrong-signer.apk > "$work/wrong-badging"
-grep -F "package: name='com.dexadvanced.app.lab' versionCode='4'" "$work/wrong-badging"
+grep -F "package: name='com.nuntius.dexunified.lab' versionCode='4'" "$work/wrong-badging"
 grep -F "split='testmodule'" "$work/wrong-badging"
 cp docs/TEST-PHASE4A.md dist/
 printf 'Signing mode: %s\nSigner SHA-256: %s\nCommit: %s\n' "$mode" "$previous_signer" "$GITHUB_SHA" > dist/BUILD-INFO.txt

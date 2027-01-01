@@ -46,19 +46,6 @@
         "improvements": [
           "Streamlines the Multi Monitor interface for Stable by removing experimental controls and diagnostic preview panels while retaining internal diagnostics and error recovery."
         ]
-      },
-      "vi": {
-        "features": [
-          "Ổn định kéo thả cửa sổ tự nhiên giữa các màn hình DeX bằng cơ chế reset tại mép Display 0 với độ trễ cố định 1000 ms trong vùng mép chung 2 dp và giới hạn tối đa một lần reset mỗi lượt kéo.",
-          "Loại trừ lẫn nhau giữa di chuyển con trỏ sang màn hình chính và kéo cửa sổ giữa các màn hình: khi bật di chuyển con trỏ sang màn hình chính, hỗ trợ kéo cửa sổ tự động tắt và khóa kèm hướng dẫn trực tiếp."
-        ],
-        "fixes": [
-          "Khắc phục tình trạng rung giật con trỏ và hủy kéo cửa sổ sớm khi kéo chậm qua mép màn hình trong trạng thái tắt di chuyển con trỏ sang màn hình chính.",
-          "Tự hủy bộ đếm kích hoạt ngay khi con trỏ rời vùng mép hoặc kết thúc thao tác kéo trước 1000 ms, tránh reset ngoài ý muốn."
-        ],
-        "improvements": [
-          "Gọn sạch giao diện Multi Monitor cho bản Stable bằng cách gỡ các tùy chọn thử nghiệm và khung xem trước chẩn đoán, đồng thời giữ nguyên chẩn đoán nội bộ và cơ chế phục hồi lỗi."
-        ]
       }
     }
   }

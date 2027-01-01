@@ -18,24 +18,7 @@
           "Improved the floating window interface and toolbar.",
           "Enhanced window resizing and toolbar visibility animations.",
           "Streamlined the interface and grouped camera actions within the Camera settings card.",
-          "Increased the available camera preview area.",
-          "Improved Vietnamese and English localization."
-        ]
-      },
-      "vi": {
-        "features": [],
-        "fixes": [
-          "Sửa lỗi camera bị dừng khi mở rộng cửa sổ nổi về giao diện chính.",
-          "Cải thiện đồng bộ nguồn camera và cấu hình hình ảnh khi chuyển đổi chế độ hiển thị."
-        ],
-        "improvements": [
-          "Thiết kế lại giao diện Trình xem camera đồng nhất với hệ thống giao diện DexAdvanced.",
-          "Tối ưu bố cục trên điện thoại và màn hình rộng Samsung DeX.",
-          "Nâng cấp giao diện và thanh công cụ cửa sổ nổi.",
-          "Hỗ trợ thay đổi kích thước cửa sổ và hiệu ứng ẩn/hiện thanh công cụ.",
-          "Tinh gọn nội dung hiển thị và bố trí hai nút điều khiển trong layout Camera.",
-          "Tăng diện tích hiển thị hình ảnh camera.",
-          "Chuẩn hóa giao diện song ngữ tiếng Việt và tiếng Anh."
+          "Increased the available camera preview area."
         ]
       }
     }

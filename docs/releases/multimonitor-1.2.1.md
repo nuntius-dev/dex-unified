@@ -17,7 +17,6 @@ Phạm vi: **Module-only OTA** (`multimonitor`) — giữ nguyên Base `0.4.36` 
 
 ## Changelog
 
-### Tiếng Việt
 - Ổn định kéo thả cửa sổ tự nhiên giữa các màn hình DeX bằng cơ chế reset tại mép Display 0 với độ trễ cố định 1000 ms trong vùng mép chung 2 dp và giới hạn tối đa một lần reset mỗi lượt kéo.
 - Loại trừ lẫn nhau giữa di chuyển con trỏ sang màn hình chính và kéo cửa sổ giữa các màn hình: khi bật di chuyển con trỏ sang màn hình chính, hỗ trợ kéo cửa sổ tự động tắt và khóa kèm hướng dẫn trực tiếp.
 - Khắc phục tình trạng rung giật con trỏ và hủy kéo cửa sổ sớm khi kéo chậm qua mép màn hình trong trạng thái tắt di chuyển con trỏ sang màn hình chính.

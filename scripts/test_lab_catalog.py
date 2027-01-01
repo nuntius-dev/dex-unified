@@ -42,7 +42,7 @@ class PublishTest(unittest.TestCase):
             "releaseDate": "2026-12-17",
             "translations": {
                 "en": {"features": ["Show release notes."], "fixes": [], "improvements": []},
-                "vi": {"features": ["Xem ghi chú phát hành."], "fixes": [], "improvements": []},
+                "es": {"features": ["Xem ghi chú phát hành."], "fixes": [], "improvements": []},
                 "en-GB": {"improvements": ["Browse the changelog."]},
             },
         }
@@ -161,9 +161,9 @@ class PublishTest(unittest.TestCase):
             ("version", {**notes, "version": "0.0.1"}),
             ("date", {**notes, "releaseDate": "2026-02-31"}),
             ("date format", {**notes, "releaseDate": "20261217"}),
-            ("missing English", {**notes, "translations": {"vi": notes["translations"]["vi"]}}),
+            ("missing English", {**notes, "translations": {"es": notes["translations"]["es"]}}),
             ("invalid locale tag", {**notes, "translations": {
-                "en": notes["translations"]["en"], "en-a": notes["translations"]["vi"],
+                "en": notes["translations"]["en"], "en-a": notes["translations"]["es"],
             }}),
             ("bullet type", {**notes, "translations": {"en": {"fixes": "Use an array."}}}),
             ("bullet length", {**notes, "translations": {"en": {"fixes": ["x" * 2048]}}}),

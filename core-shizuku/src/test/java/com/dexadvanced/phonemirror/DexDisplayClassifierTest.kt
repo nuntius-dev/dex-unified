@@ -63,7 +63,7 @@ class DexDisplayClassifierTest {
                 type = DexDisplayClassifier.TYPE_VIRTUAL,
                 state = Display.STATE_ON,
                 name = "DeX Web desktop",
-                ownerPackageName = "com.dexadvanced.app",
+                ownerPackageName = "com.nuntius.dexunified",
             ),
         )
     }

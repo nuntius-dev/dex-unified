@@ -36,15 +36,15 @@ class DualChannelOtaTest {
     @Test
     fun dualIndexUrlsAndAcceptancePointerAreDistinct() {
         assertEquals(
-            "https://raw.githubusercontent.com/bjendaik/DexAdvanced/ota-catalog/module-updates/$buildId/index.json",
+            "https://disabled.invalid/module-updates/$buildId/index.json",
             CatalogPolicy.moduleIndex(buildId),
         )
         assertEquals(
-            "https://raw.githubusercontent.com/bjendaik/DexAdvanced/ota-catalog/module-updates/$buildId/dev-index.json",
+            "https://disabled.invalid/module-updates/$buildId/dev-index.json",
             CatalogPolicy.devModuleIndex(buildId),
         )
         assertEquals(
-            "https://raw.githubusercontent.com/bjendaik/DexAdvanced/ota-catalog/acceptance.json",
+            "https://disabled.invalid/acceptance.json",
             CatalogPolicy.ACCEPTANCE_URL,
         )
     }
@@ -59,7 +59,7 @@ class DualChannelOtaTest {
             releaseState = "stable",
             sha256 = stableApkHash,
             noteEn = "Stable 0.2.3 fix",
-            noteVi = "Bản ổn định 0.2.3",
+            noteEs = "Bản ổn định 0.2.3",
         )
         val devJson = moduleEntryJson(
             id = "dexwallpaper",
@@ -67,7 +67,7 @@ class DualChannelOtaTest {
             releaseState = "dev",
             sha256 = devApkHash,
             noteEn = "DEV1 watchdog & compat",
-            noteVi = "DEV1 watchdog & tương thích",
+            noteEs = "DEV1 watchdog & tương thích",
         )
         val spec = ModuleRegistry.fromSplitContract(stableJson)
         val baseline = buildCatalog(signer, JSONArray().put(stableJson))
@@ -234,7 +234,7 @@ class DualChannelOtaTest {
         releaseState: String,
         sha256: String,
         noteEn: String = "Fix $version",
-        noteVi: String = "Sửa lỗi $version",
+        noteEs: String = "Sửa lỗi $version",
     ): JSONObject = JSONObject()
         .put("id", id)
         .put("title", id)
@@ -261,7 +261,7 @@ class DualChannelOtaTest {
                     "translations",
                     JSONObject()
                         .put("en", JSONObject().put("features", JSONArray()).put("fixes", JSONArray().put(noteEn)).put("improvements", JSONArray()))
-                        .put("vi", JSONObject().put("features", JSONArray()).put("fixes", JSONArray().put(noteVi)).put("improvements", JSONArray())),
+                        .put("vi", JSONObject().put("features", JSONArray()).put("fixes", JSONArray().put(noteEs)).put("improvements", JSONArray())),
                 ),
         )
 

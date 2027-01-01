@@ -45,7 +45,6 @@ public final class ResourceCatalog {
         map.put(INPUT_INJECTION_PHONE, "Phone display input injection");
         map.put(OVERLAY_WINDOW, "System overlay window surface");
         map.put(POWER_BATTERY_PROTECTION, "Samsung battery protection settings");
-        map.put(BLUETOOTH_SPEN, "S Pen Bluetooth remote connection");
         map.put(CAMERA_PREVIEW, "Camera overlay preview surface");
         map.put(MOCK_DISPLAY, "Mock display resource (regression test)");
         map.put(MOCK_CAMERA, "Mock camera resource (regression test)");

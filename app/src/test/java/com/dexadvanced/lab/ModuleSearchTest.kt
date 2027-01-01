@@ -5,7 +5,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ModuleSearchTest {
-    @Test fun matchesVietnameseTitleWithoutAccents() {
+    @Test fun matchesLocalizedTitleWithoutAccents() {
         assertTrue(matchesModuleSearch("  dieu khien  ", "Điều khiển màn hình"))
     }
 

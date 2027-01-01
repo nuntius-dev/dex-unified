@@ -20,7 +20,6 @@ Phạm vi: **Module-only OTA** (`dexwallpaper`) — giữ nguyên Base `0.4.36` 
 
 ## Changelog
 
-### Tiếng Việt
 - Khắc phục hiện tượng hình nền động DeX bị dừng sau 5 phút.
 - Loại bỏ cơ chế tự khởi động lại video định kỳ, giúp hình nền phát liên tục và hạn chế chớp đen.
 - Cải thiện độ ổn định kết nối Shizuku.

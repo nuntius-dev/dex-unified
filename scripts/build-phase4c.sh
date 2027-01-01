@@ -48,7 +48,7 @@ PY
   for split in base testmodule conflictmodule freemodule batterymonitor displayinventory; do
     apk="$folder/DexAdvancedLab-$split.apk"
     "$tools/aapt2" dump badging "$apk" > "$work/badging"
-    grep -F "package: name='com.dexadvanced.app.lab' versionCode='$code'" "$work/badging"
+    grep -F "package: name='com.nuntius.dexunified.lab' versionCode='$code'" "$work/badging"
     if [[ "$split" == base ]]; then
       grep -F 'launchable-activity:' "$work/badging"
     else
@@ -69,7 +69,7 @@ modules=[]
 for id,res in [("testmodule","mock.display"),("conflictmodule","mock.display"),("freemodule","mock.camera"),("batterymonitor",None),("displayinventory",None)]:
     apk=folder/("DexAdvancedLab-"+id+".apk")
     modules.append(dict(id=id,filename=apk.name,version=version,minSdk=31,resources=[res] if res else [],size=apk.stat().st_size,sha256=hashlib.sha256(apk.read_bytes()).hexdigest()))
-catalog=dict(schemaVersion=2,hostId="com.dexadvanced.app.lab",sdkApiVersion=1,buildId=build,hostVersionCode=code,hostSigningSha256=signer,modules=modules)
+catalog=dict(schemaVersion=2,hostId="com.nuntius.dexunified.lab",sdkApiVersion=1,buildId=build,hostVersionCode=code,hostSigningSha256=signer,modules=modules)
 (folder/"catalog.json").write_text(json.dumps(catalog,indent=2)+"\n")
 PY
 cp docs/TEST-PHASE4C.md dist/

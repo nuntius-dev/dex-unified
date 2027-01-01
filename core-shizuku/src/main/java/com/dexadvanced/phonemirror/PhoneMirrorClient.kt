@@ -357,7 +357,7 @@ class PhoneMirrorClient(private val context: Context) {
 
     companion object {
         internal const val SCREEN_POWER_OWNER = DexScreenOffService.RESOURCE_OWNER
-        const val OPEN_PAGE = "com.dexadvanced.app.OPEN_PHONE_MIRROR"
+        const val OPEN_PAGE = "com.nuntius.dexunified.OPEN_PHONE_MIRROR"
         @Volatile
         private var instance: PhoneMirrorClient? = null
 

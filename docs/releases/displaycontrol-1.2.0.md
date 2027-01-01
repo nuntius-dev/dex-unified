@@ -12,7 +12,6 @@ Phạm vi: **Module-only OTA (`module-only`)** (`displaycontrol`) — giữ nguy
 
 ## Changelog
 
-### Tiếng Việt
 - Cải thiện độ ổn định điều khiển màn hình DeX và khả năng nhận diện màn hình trên DeX có dây, Miracast, DeX nội bộ, DeX Web và màn hình điện thoại.
 - Chuẩn hóa và tối ưu lựa chọn độ phân giải logic (HD, Full HD, 2K, 4K), tỷ lệ màn hình, tần số quét và hỗ trợ tinh chỉnh DPI từ 25% đến 200%.
 - Cập nhật giao diện tức thời ngay sau khi áp dụng cấu hình; bổ sung cơ chế đánh thức màn hình điện thoại trước khi thay đổi tần số quét hoặc bật/tắt Samsung High Refresh (hoạt động độc lập).

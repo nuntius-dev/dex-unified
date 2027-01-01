@@ -7,7 +7,16 @@
   "minSdk": 34,
   "description": "Stream a DeX session to a browser on your local network.",
   "minCoreApiVersion": 2,
-  "requiredCapabilities": {"shizuku": 1, "display.virtual": 1, "input.injection": 1, "input.virtual_mouse": 1, "resources": 2, "notifications": 1, "tutorial": 1, "diagnostics": 1},
+  "requiredCapabilities": {
+    "shizuku": 1,
+    "display.virtual": 1,
+    "input.injection": 1,
+    "input.virtual_mouse": 1,
+    "resources": 2,
+    "notifications": 1,
+    "tutorial": 1,
+    "diagnostics": 1
+  },
   "resources": [
     "display.virtual.dexweb",
     "display.wireless.miracast"
@@ -35,15 +44,6 @@
         ],
         "improvements": [
           "Simplified display mode labels from \"Virtual display (30 FPS)\" to \"Virtual display\" (and the fallback button to \"Open virtual display\") without changing the 30 FPS capture/streaming limit or session FPS telemetry."
-        ]
-      },
-      "vi": {
-        "features": [],
-        "fixes": [
-          "Tăng khoảng cách ngang giữa hai cột trên màn hình rộng Samsung DeX lên 24 dp để viền hai thẻ tách biệt rõ ràng thay vì sát nhau, đồng thời giữ nguyên khoảng cách dọc 14 dp và bố cục một cột trên điện thoại."
-        ],
-        "improvements": [
-          "Tinh giản tên chế độ hiển thị từ \"Màn hình ảo (30 FPS)\" thành \"Màn hình ảo\" (và nút mở tương ứng thành \"Mở màn hình ảo\") mà không thay đổi giới hạn 30 FPS, bộ mã hóa, luồng streaming hay thông số FPS phiên."
         ]
       }
     }

@@ -17,7 +17,7 @@ import java.util.Locale;
  */
 public final class AppLocales {
     public static final String TAG_SYSTEM = "";
-    public static final String TAG_VI = "vi";
+    public static final String TAG_ES = "es";
     public static final String TAG_EN = "en";
 
     // Keep the preference used by Lab before RC2 on Android 12/12L.
@@ -29,7 +29,7 @@ public final class AppLocales {
     public static String normalizeTag(String tag) {
         if (tag == null) return TAG_SYSTEM;
         String lower = tag.trim().toLowerCase(Locale.ROOT);
-        if (lower.equals(TAG_VI) || lower.startsWith("vi-")) return TAG_VI;
+        if (lower.equals(TAG_ES) || lower.startsWith("es-")) return TAG_ES;
         if (lower.equals(TAG_EN) || lower.startsWith("en-")) return TAG_EN;
         return TAG_SYSTEM;
     }

@@ -134,7 +134,7 @@ object WorkspaceAppCatalog {
             if (!ai.enabled || !ai.exported) return@mapNotNull null
             val pkg = ai.packageName ?: return@mapNotNull null
             val cls = ai.name ?: return@mapNotNull null
-            if (pkg == "com.dexadvanced.app") return@mapNotNull null
+            if (pkg == "com.nuntius.dexunified") return@mapNotNull null
             if (!seen.add("$pkg/$cls")) return@mapNotNull null
             val label = runCatching { ri.loadLabel(pm)?.toString()?.trim() }.getOrNull()
                 ?.takeIf { it.isNotEmpty() } ?: pkg

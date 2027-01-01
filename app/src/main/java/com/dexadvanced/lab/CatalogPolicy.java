@@ -11,9 +11,9 @@ import java.util.function.Predicate;
 final class CatalogPolicy {
     static final long MAX_APK = 64L * 1024 * 1024;
     static final String FILE = "DexAdvanced-testmodule.apk";
-    static final String ROOT = "https://raw.githubusercontent.com/bjendaik/DexAdvanced/ota-catalog/catalog/";
-    static final String LATEST_URL = "https://raw.githubusercontent.com/bjendaik/DexAdvanced/ota-catalog/latest.json";
-    static final String ACCEPTANCE_URL = "https://raw.githubusercontent.com/bjendaik/DexAdvanced/ota-catalog/acceptance.json";
+    static final String ROOT = "";
+    static final String LATEST_URL = "";
+    static final String ACCEPTANCE_URL = "";
     private static final String MODULE_ROOT =
             "https://raw.githubusercontent.com/bjendaik/DexAdvanced/ota-catalog/module-updates/";
 

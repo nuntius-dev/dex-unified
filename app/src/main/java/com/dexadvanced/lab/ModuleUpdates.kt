@@ -44,7 +44,7 @@ internal data class ModuleOfferState(
 )
 
 internal object ModuleUpdates {
-    const val OPEN_MODULES = "com.dexadvanced.app.OPEN_UPDATES"
+    const val OPEN_MODULES = "com.nuntius.dexunified.OPEN_UPDATES"
     private const val JOB_ID = 4171
     private const val NOTIFICATION_ID = 4172
     private const val CHANNEL = "lab_module_updates"

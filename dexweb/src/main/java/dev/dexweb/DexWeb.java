@@ -12,7 +12,7 @@ import androidx.annotation.ChecksSdkIntAtLeast;
 
 /** Entry point for the DeX Web page from the session notification. */
 public final class DexWeb {
-    public static final String OPEN_PAGE = "com.dexadvanced.app.OPEN_DEX_WEB";
+    public static final String OPEN_PAGE = "com.nuntius.dexunified.OPEN_DEX_WEB";
     static final String PREFERENCES = "dev.dexweb.MainActivity";
     static final String AUTO_RECEIVE_FILES = "auto_receive_files";
 

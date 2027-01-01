@@ -20,17 +20,6 @@
           "Improved Shizuku UserService connection reliability.",
           "Automatically restores the original system setting when live wallpaper is disabled."
         ]
-      },
-      "vi": {
-        "features": [],
-        "fixes": [
-          "Khắc phục hiện tượng hình nền động DeX bị dừng sau 5 phút.",
-          "Loại bỏ cơ chế tự khởi động lại video định kỳ, giúp hình nền phát liên tục và hạn chế chớp đen."
-        ],
-        "improvements": [
-          "Cải thiện độ ổn định kết nối Shizuku.",
-          "Tự động khôi phục cài đặt hệ thống ban đầu khi tắt hình nền động."
-        ]
       }
     }
   },

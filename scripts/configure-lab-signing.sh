@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
-repo=bjendaik/DexAdvancedLab
+repo=\${GITHUB_REPOSITORY:-}
 gh auth status
 existing="$(gh secret list --repo "$repo")"
 if grep -Eq '^LAB_(KEYSTORE_BASE64|KEYSTORE_PASSWORD|KEY_ALIAS|KEY_PASSWORD)[[:space:]]' <<< "$existing"; then

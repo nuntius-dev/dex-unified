@@ -30,7 +30,7 @@ permissions:
 
 jobs:
   release:
-    if: github.repository == 'bjendaik/DexAdvanced'
+    if: github.repository != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     concurrency:
@@ -88,7 +88,7 @@ jobs:
               raise SystemExit(f"Accepted catalog not found: {catalog_path}")
 
           catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
-          if catalog.get("buildId") != build_id or catalog.get("hostId") != "com.dexadvanced.app":
+          if catalog.get("buildId") != build_id or catalog.get("hostId") != "com.nuntius.dexunified":
               raise SystemExit("Catalog buildId or hostId mismatch.")
           if catalog.get("signingMode") != "persistent":
               raise SystemExit("Public release requires signingMode=persistent.")
@@ -142,7 +142,7 @@ jobs:
           for split in base $splits; do
             apk="$catalog_dir/DexAdvanced-$split.apk"
             badging="$("$tools/aapt2" dump badging "$apk")"
-            grep -F "package: name='com.dexadvanced.app' versionCode='$code' versionName='$version'" <<< "$badging" >/dev/null
+            grep -F "package: name='com.nuntius.dexunified' versionCode='$code' versionName='$version'" <<< "$badging" >/dev/null
             if [[ "$split" == base ]]; then
               grep -F 'launchable-activity:' <<< "$badging" >/dev/null
             else

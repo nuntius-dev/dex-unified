@@ -70,12 +70,12 @@ internal fun SettingsPage(
             Panel(stringResource(R.string.app_language)) {
                 val selected = AppLocales.currentTag(context)
                 Choices(
-                    listOf(AppLocales.TAG_SYSTEM, AppLocales.TAG_VI, AppLocales.TAG_EN),
+                    listOf(AppLocales.TAG_SYSTEM, "en", "es"),
                     selected,
                     { tag ->
                         when (tag) {
-                            AppLocales.TAG_VI -> "Tiếng Việt"
-                            AppLocales.TAG_EN -> "English"
+                            "en" -> "English"
+                            "es" -> "Español"
                             else -> stringResource(R.string.theme_system)
                         }
                     },

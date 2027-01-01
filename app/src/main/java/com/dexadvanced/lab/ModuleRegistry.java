@@ -22,7 +22,7 @@ public final class ModuleRegistry {
         return spec.explicitPrincipal || isPrincipal(spec.id) || state.visible(experimental, installed);
     }
 
-    public static final String HOST = "com.dexadvanced.app";
+    public static final String HOST = "com.nuntius.dexunified";
     public static final String TEST_ID = "testmodule";
     public static final String TEST_ACTIVITY = "com.dexadvanced.lab.testmodule.TestActivity";
 

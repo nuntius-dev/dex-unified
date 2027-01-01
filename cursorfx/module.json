@@ -25,22 +25,6 @@
           "Improved overall CursorFX stability and moved the Normal / Large size selector directly below Live Preview in General Settings.",
           "Preserved Multi Monitor compatibility, DEV12 fallbacks, browser video auto-hide recovery, Color Picker, tooltips, and existing performance."
         ]
-      },
-      "vi": {
-        "features": [
-          "Bổ sung hai tùy chọn kích thước Bình thường (~43px) và Lớn (~86px) với hệ số kích thước cố định 90%.",
-          "Đồng bộ kích thước hai chiều với Samsung khi CursorFX đang bật (mức 1 <-> Bình thường, mức 2 <-> Lớn).",
-          "Giới hạn kích thước Samsung tối đa mức 2 qua Shizuku khi CursorFX đang hoạt động; khôi phục đủ 9 mức khi tắt CursorFX."
-        ],
-        "fixes": [
-          "Khắc phục các trường hợp mất phản hồi click chuột nhờ theo dõi overlay đơn và giới hạn độ mờ xuyên click an toàn.",
-          "Cải thiện xử lý lỗi Cursor API tạm thời, kiểm tra sức khỏe Binder/sampler và phục hồi runtime có giới hạn.",
-          "Cải thiện kích thước và độ sắc nét Native Bitmap theo pipeline DEV3."
-        ],
-        "improvements": [
-          "Cải thiện độ ổn định của CursorFX và chuyển tùy chọn kích thước về ngay dưới mục Xem trước trực tiếp trong Cài đặt chung.",
-          "Duy trì khả năng tương thích Multi Monitor, fallback DEV12, khôi phục con trỏ khi xem video, Color Picker, tooltip và bảo toàn hiệu năng hiện có."
-        ]
       }
     }
   },

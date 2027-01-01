@@ -614,7 +614,7 @@ object WorkspaceLauncher {
         val captured = mutableListOf<WorkspaceAppEntry>()
         for (task in liveTasks) {
             if (!task.visible) continue
-            if (task.packageName == "com.dexadvanced.app") continue
+            if (task.packageName == "com.nuntius.dexunified") continue
             if (task.className.isBlank()) continue
             val bounds = task.bounds ?: continue
             val normalized = WorkspaceLayoutEngine.normalizeFromPixelRect(bounds, targetDisplay.workArea)

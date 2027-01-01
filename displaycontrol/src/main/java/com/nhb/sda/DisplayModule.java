@@ -23,7 +23,7 @@ import org.json.JSONObject;
 
 /** Process-wide state and commands for the native panel, overview, and widgets. */
 public final class DisplayModule {
-    public static final String OPEN_DISPLAY = "com.dexadvanced.app.OPEN_DISPLAY";
+    public static final String OPEN_DISPLAY = "com.nuntius.dexunified.OPEN_DISPLAY";
     private final DexApplication app;
     private boolean changingHighRefresh;
     private boolean answeringTrial;

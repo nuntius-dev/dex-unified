@@ -66,7 +66,6 @@
     <string name="charging_monitoring">Monitoring</string>
     <string name="charging_restore_pending">Charging settings still need to be restored</string>
     <string name="charging_monitoring_off">Monitoring is off</string>
-    <string name="pen_missing_sdk">Samsung S Pen Remote SDK is missing</string>
     <string name="pen_ready">System pointer is ready</string>
     <string name="pen_starting">Setting up pointer session</string>
     <string name="pen_off">Off</string>
@@ -139,7 +138,7 @@
     <string name="tip_overview_dex_web">Stream Wireless DeX or a virtual display to Chrome over your local network.</string>
     <string name="tip_overview_phone_mirror">Open the page for mirroring and controlling the phone from DeX.</string>
     <string name="tip_overview_multi_monitor">Open the page for connecting Miracast and arranging DeX displays.</string>
-    <string name="tip_settings_language">Follow the system language or use Vietnamese or English throughout the app.</string>
+    <string name="tip_settings_language">Follow the system language or use English or Spanish throughout the app.</string>
     <string name="tip_settings_update">Check for a compatible Lab update and download it with your installed modules.</string>
     <string name="tip_settings_shizuku">Open Shizuku manager to grant or revoke shell UID 2000 permissions.</string>
     <string name="tip_settings_notifications">Open Android notification settings for 15-second mode confirmations and background alerts.</string>
@@ -148,7 +147,6 @@
     <string name="tip_settings_backup">Export or import theme, saved DeX display profiles, and module preferences as JSON.</string>
     <string name="tip_settings_log">Inspect recent activity, diagnostics events, and recovery logs across modules.</string>
     <string name="hover_tooltips_title">Hover tooltips</string>
-    <string name="hover_tooltips_toggle">Show explanations on mouse or S Pen hover (1s delay)</string>
     <string name="hover_tooltips_hint">Turn this off if you do not want floating explanation tooltips to appear when hovering over controls and metrics.</string>
     <string name="nav_multi_monitor">Multi Monitor</string>
     <string name="bug_report_title">Report a bug</string>
