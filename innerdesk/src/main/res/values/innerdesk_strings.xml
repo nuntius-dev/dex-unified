@@ -45,4 +45,9 @@
     <string name="innerdesk_cast_error">Could not start TV mirror: %1$s</string>
     <string name="innerdesk_cast_hint">Tap Smart View, pick the TV and choose Transmit app → DeX Unified. If it is not listed, enable Smart View Labs → Allow all apps to cast.</string>
     <string name="innerdesk_cast_trackpad_back">Back</string>
+    <string name="innerdesk_log_title">Diagnostic log</string>
+    <string name="innerdesk_log_empty">No events logged yet.</string>
+    <string name="innerdesk_log_copy">Copy log</string>
+    <string name="innerdesk_log_clear">Clear log</string>
+    <string name="innerdesk_log_copied">Log copied</string>
 </resources>

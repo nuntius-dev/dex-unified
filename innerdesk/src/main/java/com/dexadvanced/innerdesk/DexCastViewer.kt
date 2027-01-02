@@ -88,6 +88,8 @@ object DexCastViewer {
     }
 
     private fun openOnMain(activity: ComponentActivity): Boolean {
+        InnerDeskLog.install(activity)
+        InnerDeskLog.log("cast", "open requested running=${InnerDeskSession.dexRunning} destroyed=${activity.isDestroyed} active=$active")
         if (!InnerDeskSession.dexRunning || activity.isDestroyed) return false
         if (active && activityRef?.get() === activity && root != null) {
             restartMirror()
@@ -135,6 +137,7 @@ object DexCastViewer {
         }
         texture.surfaceTextureListener = object : TextureView.SurfaceTextureListener {
             override fun onSurfaceTextureAvailable(st: SurfaceTexture, width: Int, height: Int) {
+                InnerDeskLog.log("cast", "texture available ${width}x$height buffer=${desktopW}x$desktopH")
                 st.setDefaultBufferSize(desktopW, desktopH)
                 val surface = Surface(st)
                 releaseDisplaySurface()
@@ -146,6 +149,7 @@ object DexCastViewer {
             override fun onSurfaceTextureSizeChanged(st: SurfaceTexture, width: Int, height: Int) = Unit
 
             override fun onSurfaceTextureDestroyed(st: SurfaceTexture): Boolean {
+                InnerDeskLog.log("cast", "texture destroyed")
                 surfaceKey = null
                 releaseDisplaySurface()
                 return true
@@ -171,6 +175,7 @@ object DexCastViewer {
         handler.removeCallbacks(sessionWatch)
         handler.post(sessionWatch)
         Log.d(TAG, "Cast viewer attached to ${activity.javaClass.simpleName} d=$displayId")
+        InnerDeskLog.log("cast", "viewer attached d=$displayId ${desktopW}x$desktopH @${desktopDpi}dpi")
         return true
     }
 
@@ -184,6 +189,7 @@ object DexCastViewer {
 
     private fun closeInternal() {
         if (!active && root == null) return
+        InnerDeskLog.log("cast", "viewer closing")
         active = false
         handler.removeCallbacks(sessionWatch)
         val activity = activityRef?.get()
@@ -202,6 +208,7 @@ object DexCastViewer {
         activityRef = null
         restoreWindow(activity)
         Log.d(TAG, "Cast viewer detached")
+        InnerDeskLog.log("cast", "viewer detached")
     }
 
     private fun releaseDisplaySurface() {
@@ -242,6 +249,8 @@ object DexCastViewer {
         val targetDisplay = InnerDeskSupport.overlayDisplayId(context, w, h, dpi)
             ?: DexOverlayService.activeDisplay()?.takeIf { displayExists(context, it) }
             ?: return false
+        InnerDeskLog.install(context)
+        InnerDeskLog.log("cast", "launch d=$targetDisplay")
         DexOverlayService.hideCastTrackpad()
         DexOverlayService.minimizeToBubble()
         val host = hostRef?.get()
@@ -261,6 +270,7 @@ object DexCastViewer {
             Log.d(TAG, "Requested cast viewer on MainActivity d=$targetDisplay")
             true
         } catch (e: Exception) {
+            InnerDeskLog.log("cast", "launch failed: ${e.javaClass.simpleName}: ${e.message}")
             Log.w(TAG, "Could not launch cast viewer", e)
             false
         }
@@ -300,6 +310,7 @@ object DexCastViewer {
         surfaceKey = key
         activeSurface = surface
         val context = activityRef?.get()?.applicationContext ?: return
+        InnerDeskLog.log("cast", "startMirror d=$displayId ${desktopW}x$desktopH")
         val result = OverlayMirror.startOnSurface(
             context,
             displayId,
@@ -308,6 +319,7 @@ object DexCastViewer {
             desktopH,
             desktopDpi,
         )
+        InnerDeskLog.log("cast", "startMirror result=$result")
         val ok = result.startsWith("OK") || result == "binding"
         statusView?.apply {
             if (ok) {
@@ -326,6 +338,7 @@ object DexCastViewer {
     }
 
     fun onConfigurationChanged() {
+        InnerDeskLog.log("cast", "configurationChanged")
         if (Looper.myLooper() != Looper.getMainLooper()) return
         val view = root ?: return
         view.post { fitSurface(view.width.coerceAtLeast(1), view.height.coerceAtLeast(1)) }

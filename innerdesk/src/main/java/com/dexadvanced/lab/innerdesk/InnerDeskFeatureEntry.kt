@@ -17,6 +17,7 @@ import com.dexadvanced.bridge.HostContext
 import com.dexadvanced.bridge.ModularFeature
 import com.dexadvanced.bridge.OverviewCardState
 import com.dexadvanced.bridge.OverviewItem
+import com.dexadvanced.innerdesk.InnerDeskLog
 import com.dexadvanced.innerdesk.InnerDeskSession
 import com.dexadvanced.innerdesk.R
 import com.dexadvanced.sdk.CoreServices
@@ -34,6 +35,7 @@ class InnerDeskFeatureEntry : ModularFeature {
     }
 
     override fun handlesIntent(intent: Intent): Boolean {
+        InnerDeskLog.log("host", "handlesIntent action=${intent.action} cast=${intent.getBooleanExtra(InnerDeskSession.OPEN_CAST, false)} page=${intent.getBooleanExtra(InnerDeskSession.OPEN_PAGE, false)} trackpad=${intent.getBooleanExtra(InnerDeskSession.OPEN_TRACKPAD, false)}")
         if (intent.getBooleanExtra(InnerDeskSession.OPEN_CAST, false)) {
             intent.removeExtra(InnerDeskSession.OPEN_CAST)
             val current = host
@@ -49,13 +51,23 @@ class InnerDeskFeatureEntry : ModularFeature {
     }
 
     override fun onHostCreate(host: HostContext, savedInstanceState: Bundle?) {
+        InnerDeskLog.install(host.activity)
+        val version = runCatching {
+            host.activity.packageManager.getPackageInfo(host.activity.packageName, 0).versionName
+        }.getOrNull().orEmpty()
+        InnerDeskLog.log("host", "onCreate model=${android.os.Build.MODEL} sdk=${android.os.Build.VERSION.SDK_INT} version=$version")
         this.host = host
         com.dexadvanced.innerdesk.DexCastViewer.attachHost(host.activity)
         panel = InnerDeskPanel(host)
     }
 
+    override fun onHostStart(host: HostContext) {
+        InnerDeskLog.log("host", "onStart")
+    }
+
     override fun onHostResume(host: HostContext) {
         val castIntent = host.activity.intent?.getBooleanExtra(InnerDeskSession.OPEN_CAST, false) == true
+        InnerDeskLog.log("host", "onResume pendingCast=$pendingCast castIntent=$castIntent running=${InnerDeskSession.dexRunning} viewer=${com.dexadvanced.innerdesk.DexCastViewer.isRunning()} overlay=${com.dexadvanced.innerdesk.DexOverlayService.hasOverlay()}")
         if (pendingCast || castIntent) {
             pendingCast = false
             host.activity.intent?.removeExtra(InnerDeskSession.OPEN_CAST)
@@ -63,7 +75,12 @@ class InnerDeskFeatureEntry : ModularFeature {
         }
     }
 
+    override fun onHostPause(host: HostContext) {
+        InnerDeskLog.log("host", "onPause")
+    }
+
     override fun onHostStop(host: HostContext) {
+        InnerDeskLog.log("host", "onStop changingConfig=${host.activity.isChangingConfigurations}")
         // Keep the virtual display and foreground service alive; the overlay
         // collapses into its floating bubble so other apps stay usable.
         if (!host.activity.isChangingConfigurations) {
@@ -72,13 +89,20 @@ class InnerDeskFeatureEntry : ModularFeature {
     }
 
     override fun onHostDestroy() {
+        InnerDeskLog.log("host", "onDestroy")
         host?.let { com.dexadvanced.innerdesk.DexCastViewer.detachHost(it.activity) }
         host = null
         panel = null
     }
 
     override fun onHostConfigurationChanged() {
+        InnerDeskLog.log("host", "onConfigurationChanged")
         com.dexadvanced.innerdesk.DexCastViewer.onConfigurationChanged()
+    }
+
+    override fun onShizukuChanged(context: Context, status: ShizukuStatus) {
+        InnerDeskLog.install(context)
+        InnerDeskLog.log("host", "shizuku=$status")
     }
 
     @Composable

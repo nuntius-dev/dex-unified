@@ -41,6 +41,19 @@ class InnerDeskMirrorService : IInnerDeskMirror.Stub() {
         width: Int,
         height: Int,
         dpi: Int,
+    ): String = try {
+        startMirrorInternal(displayId, surface, parent, width, height, dpi)
+    } catch (t: Throwable) {
+        "ERR: startMirror ${t.javaClass.simpleName}: ${t.message}"
+    }
+
+    private fun startMirrorInternal(
+        displayId: Int,
+        surface: Surface,
+        parent: SurfaceControl?,
+        width: Int,
+        height: Int,
+        dpi: Int,
     ): String {
         stopMirror()
         initInputManager()

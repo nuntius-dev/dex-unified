@@ -120,8 +120,15 @@ class DexOverlayService : AccessibilityService() {
         }
     }
 
+    override fun onCreate() {
+        super.onCreate()
+        InnerDeskLog.install(this)
+        InnerDeskLog.log("overlay", "service onCreate")
+    }
+
     override fun onServiceConnected() {
         super.onServiceConnected()
+        InnerDeskLog.log("overlay", "service connected")
         instance = this
         serviceInfo = AccessibilityServiceInfo().apply {
             eventTypes = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
@@ -150,6 +157,7 @@ class DexOverlayService : AccessibilityService() {
         val touchpad = cls.contains("TouchpadActivity", ignoreCase = true) ||
             cls.contains("dextouchpad", ignoreCase = true)
         if (flexPanel || touchpad) {
+            InnerDeskLog.log("overlay", "event flexPanel/touchpad pkg=$pkg cls=$cls -> collapse")
             // Samsung's control panel may rewrite overlay_display_devices while it
             // opens. Collapse to the bubble but never clear the virtual display.
             collapseToBubble()
@@ -177,6 +185,7 @@ class DexOverlayService : AccessibilityService() {
     }
 
     override fun onDestroy() {
+        InnerDeskLog.log("overlay", "service onDestroy")
         unwatchOverlayDisplay()
         fullCleanup()
         OverlayMirror.onDisconnected = null
@@ -186,6 +195,7 @@ class DexOverlayService : AccessibilityService() {
     }
 
     fun showFullscreenMirror(displayId: Int, spec: String) {
+        InnerDeskLog.log("overlay", "showFullscreenMirror d=$displayId spec=$spec")
         hideBubble()
         InnerDeskSession.setMinimized(false)
         if (overlayView != null) {
@@ -286,9 +296,11 @@ class DexOverlayService : AccessibilityService() {
         surfaceView = sv
         watchOverlayDisplay()
         Log.d(TAG, "showFullscreenMirror d=$displayId spec=$spec")
+        InnerDeskLog.log("overlay", "fullscreen overlay attached d=$displayId ${screen.width}x${screen.height}")
     }
 
     fun attachDisplay(displayId: Int, spec: String) {
+        InnerDeskLog.log("overlay", "attachDisplay d=$displayId spec=$spec")
         if (displayId < 0) return
         activeDisplayId = displayId
         lastAppliedSpec = spec
@@ -437,6 +449,7 @@ class DexOverlayService : AccessibilityService() {
 
     /** Tears down only the full-screen window, keeping the virtual display and session alive. */
     fun collapseToBubble() {
+        InnerDeskLog.log("overlay", "collapseToBubble running=${InnerDeskSession.dexRunning}")
         if (!InnerDeskSession.dexRunning) return
         detachOverlayView()
         watchOverlayDisplay()
@@ -486,7 +499,9 @@ class DexOverlayService : AccessibilityService() {
             bubbleView = bubble
             bubbleParams = params
             Log.d(TAG, "Bubble shown")
+            InnerDeskLog.log("overlay", "bubble shown")
         } catch (e: Exception) {
+            InnerDeskLog.log("overlay", "bubble show failed: ${e.javaClass.simpleName}: ${e.message}")
             Log.w(TAG, "Bubble show failed", e)
         }
     }
@@ -567,10 +582,12 @@ class DexOverlayService : AccessibilityService() {
         }
         menu.addView(bubbleMenuButton(getString(R.string.innerdesk_bubble_expand)) {
             hideBubbleMenu()
+            InnerDeskLog.log("overlay", "bubble action: expand")
             resumeOverlay()
         })
         menu.addView(bubbleMenuButton(getString(R.string.innerdesk_bubble_trackpad)) {
             hideBubbleMenu()
+            InnerDeskLog.log("overlay", "bubble action: trackpad castViewer=${DexCastViewer.isRunning()}")
             if (DexCastViewer.isRunning()) {
                 openCastTrackpadMode()
             } else {
@@ -579,14 +596,17 @@ class DexOverlayService : AccessibilityService() {
         })
         menu.addView(bubbleMenuButton(getString(R.string.innerdesk_bubble_cast)) {
             hideBubbleMenu()
+            InnerDeskLog.log("overlay", "bubble action: cast")
             DexCastViewer.launch(this@DexOverlayService)
         })
         menu.addView(bubbleMenuButton(getString(R.string.innerdesk_bubble_smartview)) {
             hideBubbleMenu()
+            InnerDeskLog.log("overlay", "bubble action: smartview")
             DexSmartView.open(this@DexOverlayService)
         })
         menu.addView(bubbleMenuButton(getString(R.string.innerdesk_bubble_close)) {
             hideBubbleMenu()
+            InnerDeskLog.log("overlay", "bubble action: close")
             InnerDeskSession.stop(this@DexOverlayService)
         })
         val screen = OverlayCanvas.screen(this)
@@ -753,7 +773,9 @@ class DexOverlayService : AccessibilityService() {
 
     private fun startMirror(displayId: Int, sv: SurfaceView) {
         if (displayId < 0) return
+        InnerDeskLog.log("overlay", "startMirror d=$displayId view=${sv.width}x${sv.height}")
         val result = OverlayMirror.start(this, displayId, sv, InnerDeskSession.overlayDpi)
+        InnerDeskLog.log("overlay", "startMirror d=$displayId result=$result")
         if (result.startsWith("OK") || result == "binding") {
             Log.d(TAG, "startMirror d=$displayId: $result")
         } else {
@@ -843,11 +865,13 @@ class DexOverlayService : AccessibilityService() {
                     delay(150)
                 }
                 if (!InnerDeskSession.dexRunning) return@launch
+                InnerDeskLog.log("overlay", "applyOverlaySpec restored display=$id")
                 id?.let {
                     attachDisplay(it, spec)
                     if (overlayView != null) relayoutOverlay()
                 }
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                InnerDeskLog.log("overlay", "applyOverlaySpec failed: ${e.javaClass.simpleName}: ${e.message}")
                 // Keep the current overlay; the next watchdog pass retries.
             } finally {
                 applyingSpec = false
@@ -858,6 +882,7 @@ class DexOverlayService : AccessibilityService() {
     /** Phone-only trackpad while the cast viewer keeps the mirror on the TV. */
     private fun openCastTrackpadMode(): Boolean {
         if (!InnerDeskSession.dexRunning) return false
+        InnerDeskLog.log("overlay", "openCastTrackpadMode")
         if (castTrackpadView != null) return true
         val wm = getSystemService(WINDOW_SERVICE) as WindowManager
         val screen = OverlayCanvas.screen(this)
@@ -908,8 +933,10 @@ class DexOverlayService : AccessibilityService() {
             castTrackpadParams = params
             DexInput.resetPointer()
             Log.d(TAG, "Cast trackpad overlay shown")
+            InnerDeskLog.log("overlay", "cast trackpad shown")
             true
         } catch (e: Exception) {
+            InnerDeskLog.log("overlay", "cast trackpad failed: ${e.javaClass.simpleName}: ${e.message}")
             Log.w(TAG, "Cast trackpad overlay failed", e)
             false
         }
@@ -917,6 +944,7 @@ class DexOverlayService : AccessibilityService() {
 
     private fun closeCastTrackpadMode(): Boolean {
         val view = castTrackpadView ?: return false
+        InnerDeskLog.log("overlay", "closeCastTrackpadMode")
         castTrackpadView = null
         castTrackpadParams = null
         try {
@@ -960,6 +988,7 @@ class DexOverlayService : AccessibilityService() {
     }
 
     fun hideOverlay() {
+        InnerDeskLog.log("overlay", "hideOverlay")
         unwatchOverlayDisplay()
         closeCastTrackpadMode()
         hideBubble()
@@ -973,6 +1002,7 @@ class DexOverlayService : AccessibilityService() {
     }
 
     private fun fullCleanup() {
+        InnerDeskLog.log("overlay", "fullCleanup")
         hideOverlay()
         InnerDeskSession.stop(this)
     }

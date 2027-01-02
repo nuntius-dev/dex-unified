@@ -5,8 +5,11 @@
  */
 package com.dexadvanced.lab.innerdesk
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.ActivityInfo
+import android.widget.Toast
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -46,6 +49,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -55,6 +59,7 @@ import com.dexadvanced.bridge.HostContext
 import com.dexadvanced.innerdesk.DexCastViewer
 import com.dexadvanced.innerdesk.DexOverlayService
 import com.dexadvanced.innerdesk.DexSmartView
+import com.dexadvanced.innerdesk.InnerDeskLog
 import com.dexadvanced.innerdesk.InnerDeskSession
 import com.dexadvanced.innerdesk.InnerDeskSupport
 import com.dexadvanced.innerdesk.R
@@ -78,6 +83,7 @@ class InnerDeskPanel(private val host: HostContext) {
         var accessibilityConnected by remember { mutableStateOf(DexOverlayService.isRunning()) }
         var overlayVisible by remember { mutableStateOf(DexOverlayService.hasOverlay()) }
         var castViewerActive by remember { mutableStateOf(DexCastViewer.isRunning()) }
+        var logTail by remember { mutableStateOf(InnerDeskLog.tailLines(18)) }
         var orientationChanged by remember { mutableStateOf(false) }
         val accessibilityOn = accessibilityEnabled && accessibilityConnected
         val trackpadOpen = state.trackpad
@@ -113,6 +119,7 @@ class InnerDeskPanel(private val host: HostContext) {
                     accessibilityConnected = DexOverlayService.isRunning()
                     overlayVisible = DexOverlayService.hasOverlay()
                     castViewerActive = DexCastViewer.isRunning()
+                    logTail = InnerDeskLog.tailLines(18)
                 }
             }
             lifecycleOwner.lifecycle.addObserver(observer)
@@ -126,6 +133,7 @@ class InnerDeskPanel(private val host: HostContext) {
                     accessibilityConnected = DexOverlayService.isRunning()
                     overlayVisible = DexOverlayService.hasOverlay()
                     castViewerActive = DexCastViewer.isRunning()
+                    logTail = InnerDeskLog.tailLines(18)
                 }
                 delay(1000)
             }
@@ -343,6 +351,61 @@ class InnerDeskPanel(private val host: HostContext) {
                     onClick = { DexSmartView.open(context) },
                 ) {
                     Text(stringResource(R.string.innerdesk_smartview))
+                }
+            }
+
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        stringResource(R.string.innerdesk_log_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    if (logTail.isBlank()) {
+                        Text(
+                            stringResource(R.string.innerdesk_log_empty),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    } else {
+                        Text(
+                            logTail,
+                            style = MaterialTheme.typography.bodySmall,
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 10.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        OutlinedButton(
+                            enabled = logTail.isNotBlank(),
+                            onClick = {
+                                val text = InnerDeskLog.read()
+                                val clipboard = context.getSystemService(ClipboardManager::class.java)
+                                if (clipboard != null) {
+                                    clipboard.setPrimaryClip(ClipData.newPlainText("InnerDesk log", text))
+                                    Toast.makeText(
+                                        context,
+                                        context.getString(R.string.innerdesk_log_copied),
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                }
+                            },
+                        ) {
+                            Text(stringResource(R.string.innerdesk_log_copy))
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                InnerDeskLog.clear()
+                                logTail = ""
+                            },
+                        ) {
+                            Text(stringResource(R.string.innerdesk_log_clear))
+                        }
+                    }
                 }
             }
 

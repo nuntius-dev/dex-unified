@@ -88,6 +88,8 @@ object OverlayMirror {
     }
 
     fun start(context: Context, displayId: Int, surfaceView: SurfaceView, dpi: Int): String {
+        InnerDeskLog.install(context)
+        InnerDeskLog.log("mirror", "start d=$displayId view=${surfaceView.width}x${surfaceView.height} dpi=$dpi")
         val runGeneration = ++generation
         activeSurface = null
         try { getService()?.stopMirror() } catch (_: Exception) {}
@@ -120,6 +122,8 @@ object OverlayMirror {
         height: Int,
         dpi: Int,
     ): String {
+        InnerDeskLog.install(context)
+        InnerDeskLog.log("mirror", "startOnSurface d=$displayId ${width}x$height dpi=$dpi parent=null")
         val runGeneration = ++generation
         activeSurface = null
         try { getService()?.stopMirror() } catch (_: Exception) {}
@@ -134,6 +138,7 @@ object OverlayMirror {
         }
         pendingStart = PendingMirror(displayId, surface, null, targetWidth, targetHeight, targetDpi, runGeneration)
         val bound = bind(context)
+        InnerDeskLog.log("mirror", "bind result=$bound")
         if (bound != "binding" && !isMirrorOk(bound)) {
             pendingStart = null
             return failStart(displayId, bound)
@@ -181,11 +186,14 @@ object OverlayMirror {
                 val pending = pendingStart
                 pendingStart = null
                 report("Mirror: service connected (uid=$uid)")
+                InnerDeskLog.log("mirror", "service connected uid=$uid pending=${pending != null}")
                 if (pending != null && pending.generation == generation) {
                     val mirror = getService()
                     if (mirror != null) {
-                        report(doStartMirror(mirror, pending.displayId, pending.surface, pending.parent,
-                            pending.width, pending.height, pending.dpi, pending.generation))
+                        val result = doStartMirror(mirror, pending.displayId, pending.surface, pending.parent,
+                            pending.width, pending.height, pending.dpi, pending.generation)
+                        InnerDeskLog.log("mirror", "pending start result=$result")
+                        report(result)
                     }
                 }
             }
@@ -232,12 +240,14 @@ object OverlayMirror {
         } else {
             val result = mirror.startMirror(displayId, surface, parent, width, height, dpi)
                 ?: "empty response"
+            InnerDeskLog.log("mirror", "startMirror d=$displayId parent=${parent != null} -> $result")
             if (runGeneration == generation && isMirrorOk(result)) {
                 activeSurface = surface
                 Log.d(TAG, "startMirror d=$displayId: $result")
                 result.lines().filter { it.isNotBlank() }.forEach(::report)
                 result
             } else if (runGeneration != generation) {
+                InnerDeskLog.log("mirror", "start superseded")
                 "superseded"
             } else {
                 failStart(displayId, result)
@@ -255,6 +265,7 @@ object OverlayMirror {
 
     private fun failStart(displayId: Int, message: String): String {
         val detail = "Mirror d=$displayId failed: $message"
+        InnerDeskLog.log("mirror", detail)
         Log.e(TAG, detail)
         onDiagnostic?.invoke(detail)
         onMirrorError?.invoke(detail)
@@ -270,6 +281,7 @@ object OverlayMirror {
 
     fun stop() {
         val stopGeneration = ++generation
+        InnerDeskLog.log("mirror", "stop requested service=${getService() != null}")
         pendingStart = null
         activeSurface = null
         val current = getService()
@@ -285,6 +297,8 @@ object OverlayMirror {
     }
 
     fun release(context: Context) {
+        InnerDeskLog.install(context)
+        InnerDeskLog.log("mirror", "release")
         stop()
         val args = serviceArgs
         val conn = connection

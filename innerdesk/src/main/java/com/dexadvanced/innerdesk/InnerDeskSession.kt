@@ -78,18 +78,27 @@ object InnerDeskSession {
     }
 
     fun start(context: Context) {
+        InnerDeskLog.install(context)
+        InnerDeskLog.log("session", "start requested busy=${_state.value.busy} running=$dexRunning")
         if (_state.value.busy || dexRunning) return
         val support = InnerDeskSupport.detectSupport(context)
         val kind = support.kind
+        InnerDeskLog.log("session", "support kind=$kind supported=${support.supported} oneUi=${support.oneUi} sdk=${support.sdk} reason=${support.reason}")
         if (!support.supported || kind == null) {
+            InnerDeskLog.log("session", "start rejected: unsupported device")
             _state.value = _state.value.copy(error = support.reason)
             return
         }
-        if (ShizukuAccess.status() != ShizukuStatus.READY) {
+        val shizuku = ShizukuAccess.status()
+        val accessibility = isAccessibilityEnabled(context)
+        InnerDeskLog.log("session", "preconditions shizuku=$shizuku accessibility=$accessibility")
+        if (shizuku != ShizukuStatus.READY) {
+            InnerDeskLog.log("session", "start rejected: shizuku not ready")
             _state.value = _state.value.copy(error = "Shizuku is not ready (requires ADB shell UID 2000)")
             return
         }
-        if (!isAccessibilityEnabled(context)) {
+        if (!accessibility) {
+            InnerDeskLog.log("session", "start rejected: accessibility disabled")
             _state.value = _state.value.copy(error = "Enable InnerDesk in Android Accessibility settings first")
             return
         }
@@ -100,13 +109,18 @@ object InnerDeskSession {
         work = scope.launch {
             _state.value = InnerDeskState(busy = true, message = "Starting desktop…")
             try {
+                InnerDeskLog.log("session", "binding mirror service")
                 val bound = withContext(Dispatchers.IO) { OverlayMirror.ensureBound(app) }
+                InnerDeskLog.log("session", "ensureBound=$bound")
                 if (bound == "shizuku not ready" || bound.startsWith("bind failed")) {
                     throw IllegalStateException(bound)
                 }
+                InnerDeskLog.log("session", "clearSession")
                 withContext(Dispatchers.IO) { InnerDeskSupport.clearSession() }
+                InnerDeskLog.log("session", "setDesktopFlags kind=$kind")
                 withContext(Dispatchers.IO) { InnerDeskSupport.setDesktopFlags(kind) }
                 delay(200)
+                InnerDeskLog.log("session", "apply overlay spec=${plan.spec}")
                 withContext(Dispatchers.IO) {
                     InnerDeskSupport.startAsExternalMonitor(plan.spec, kind)
                 }
@@ -121,11 +135,14 @@ object InnerDeskSession {
                     if (displayId != null) return@repeat
                     delay(150)
                 }
+                InnerDeskLog.log("session", "overlay display id=$displayId")
                 val id = displayId ?: throw IllegalStateException("Overlay display did not appear")
                 overlayDisplayW = plan.width
                 overlayDisplayH = plan.height
                 overlayDpi = plan.dpi
+                InnerDeskLog.log("session", "show overlay d=$id")
                 val overlayError = DexOverlayService.show(id, plan.spec)
+                InnerDeskLog.log("session", "overlay result=${overlayError ?: "OK"}")
                 if (overlayError != null) {
                     activeDisplayId = -1
                     throw IllegalStateException(overlayError)
@@ -143,10 +160,12 @@ object InnerDeskSession {
                     dpi = plan.dpi,
                     minimized = startMinimized,
                 )
+                InnerDeskLog.log("session", "started d=$id startMinimized=$startMinimized")
                 if (startMinimized) {
                     main.post { DexOverlayService.minimizeToBubble() }
                 }
             } catch (e: Exception) {
+                InnerDeskLog.log("session", "start failed: ${e.javaClass.name}: ${e.message}")
                 stopInternal(app, clearSettings = true)
                 _state.value = InnerDeskState(
                     error = e.message ?: "Could not start desktop",
@@ -156,12 +175,15 @@ object InnerDeskSession {
     }
 
     fun stop(context: Context) {
+        InnerDeskLog.install(context)
+        InnerDeskLog.log("session", "stop requested by ${context.javaClass.simpleName}")
         hostBackgrounded = false
         stopInternal(context.applicationContext, clearSettings = true)
     }
 
     /** Called when the host Activity leaves the foreground; the session stays alive in its bubble. */
     fun onHostBackgrounded() {
+        InnerDeskLog.log("session", "host backgrounded running=$dexRunning busy=${_state.value.busy}")
         if (dexRunning) {
             hostBackgrounded = true
             main.post { DexOverlayService.minimizeToBubble() }
@@ -179,6 +201,7 @@ object InnerDeskSession {
     }
 
     private fun stopInternal(context: Context, clearSettings: Boolean) {
+        InnerDeskLog.log("session", "stopInternal clearSettings=$clearSettings running=$dexRunning display=${activeDisplayId}")
         dexRunning = false
         hostBackgrounded = false
         activeDisplayId = -1
@@ -189,7 +212,12 @@ object InnerDeskSession {
         HudService.stopQuiet(context)
         scope.launch(Dispatchers.IO) {
             if (clearSettings) {
-                try { InnerDeskSupport.clearSession() } catch (_: Exception) {}
+                try {
+                    InnerDeskSupport.clearSession()
+                    InnerDeskLog.log("session", "settings cleared")
+                } catch (e: Exception) {
+                    InnerDeskLog.log("session", "clearSession failed: ${e.javaClass.simpleName}: ${e.message}")
+                }
             }
         }
         _state.value = InnerDeskState()
@@ -208,6 +236,7 @@ object InnerDeskSession {
     }
 
     fun handleMirrorDisconnected() {
+        InnerDeskLog.log("session", "handleMirrorDisconnected running=$dexRunning")
         if (!dexRunning) return
         main.post { DexOverlayService.rebindMirror() }
     }
@@ -215,6 +244,7 @@ object InnerDeskSession {
     /** Surfaces mirror creation errors from [OverlayMirror] in the panel state. */
     fun reportOverlayError(message: String) {
         val detail = message.trim().ifBlank { "Unknown mirror error" }
+        InnerDeskLog.log("session", "mirror error: $detail")
         val apply = Runnable {
             if (dexRunning) {
                 _state.value = _state.value.copy(error = detail)

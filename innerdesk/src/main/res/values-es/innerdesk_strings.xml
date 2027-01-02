@@ -45,4 +45,9 @@
     <string name="innerdesk_cast_error">No se pudo iniciar el espejo para TV: %1$s</string>
     <string name="innerdesk_cast_hint">Pulsa Smart View, elige la TV y usa Transmitir app → DeX Unified. Si no aparece, activa Smart View Labs → Permitir transmisión de todas las apps.</string>
     <string name="innerdesk_cast_trackpad_back">Volver</string>
+    <string name="innerdesk_log_title">Registro de diagnóstico</string>
+    <string name="innerdesk_log_empty">Aún no hay eventos registrados.</string>
+    <string name="innerdesk_log_copy">Copiar log</string>
+    <string name="innerdesk_log_clear">Borrar log</string>
+    <string name="innerdesk_log_copied">Log copiado</string>
 </resources>
