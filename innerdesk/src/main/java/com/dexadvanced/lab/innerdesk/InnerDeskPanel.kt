@@ -6,6 +6,7 @@
 package com.dexadvanced.lab.innerdesk
 
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -48,16 +49,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.dexadvanced.bridge.HostContext
-import com.dexadvanced.innerdesk.DexInput
 import com.dexadvanced.innerdesk.DexOverlayService
 import com.dexadvanced.innerdesk.InnerDeskSession
 import com.dexadvanced.innerdesk.InnerDeskSupport
 import com.dexadvanced.innerdesk.R
-import com.dexadvanced.innerdesk.TouchpadView
 import com.dexadvanced.shizuku.ShizukuStatus
 import kotlinx.coroutines.delay
 
@@ -77,8 +75,33 @@ class InnerDeskPanel(private val host: HostContext) {
         var accessibilityEnabled by remember { mutableStateOf(InnerDeskSession.isAccessibilityEnabled(context)) }
         var accessibilityConnected by remember { mutableStateOf(DexOverlayService.isRunning()) }
         var overlayVisible by remember { mutableStateOf(DexOverlayService.hasOverlay()) }
-        var trackpadOpen by remember { mutableStateOf(false) }
+        var orientationChanged by remember { mutableStateOf(false) }
         val accessibilityOn = accessibilityEnabled && accessibilityConnected
+        val trackpadOpen = state.trackpad
+
+        LaunchedEffect(state.running) {
+            val activity = host.activity
+            if (state.running) {
+                if (activity.requestedOrientation != ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE) {
+                    orientationChanged = true
+                    activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                }
+            } else if (orientationChanged) {
+                activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                orientationChanged = false
+            }
+        }
+
+        DisposableEffect(Unit) {
+            onDispose {
+                if (orientationChanged) {
+                    runCatching {
+                        host.activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                    }
+                    orientationChanged = false
+                }
+            }
+        }
 
         DisposableEffect(lifecycleOwner) {
             val observer = LifecycleEventObserver { _, event ->
@@ -101,11 +124,6 @@ class InnerDeskPanel(private val host: HostContext) {
                 }
                 delay(1000)
             }
-        }
-
-        LaunchedEffect(state.running, overlayVisible) {
-            if (!state.running) trackpadOpen = false
-            else if (!overlayVisible) trackpadOpen = true
         }
 
         Column(
@@ -229,7 +247,7 @@ class InnerDeskPanel(private val host: HostContext) {
                 else -> stringResource(R.string.innerdesk_status_idle)
             }
             Text(status, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
-            if (state.running && overlayVisible) {
+            if (state.running && overlayVisible && !trackpadOpen) {
                 Text(
                     stringResource(R.string.innerdesk_overlay_hint),
                     style = MaterialTheme.typography.bodySmall,
@@ -263,11 +281,11 @@ class InnerDeskPanel(private val host: HostContext) {
 
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedButton(
-                    enabled = state.running,
+                    enabled = state.running && !trackpadOpen,
                     onClick = {
-                        DexOverlayService.instance?.let { DexOverlayService.hide() }
-                        trackpadOpen = true
-                        overlayVisible = false
+                        if (DexOverlayService.enterTrackpadMode()) {
+                            overlayVisible = DexOverlayService.hasOverlay()
+                        }
                     },
                 ) {
                     Text(stringResource(R.string.innerdesk_overlay_trackpad))
@@ -275,9 +293,8 @@ class InnerDeskPanel(private val host: HostContext) {
                 if (trackpadOpen && state.running) {
                     OutlinedButton(
                         onClick = {
-                            DexOverlayService.instance?.resumeOverlay()
-                            overlayVisible = true
-                            trackpadOpen = false
+                            DexOverlayService.exitTrackpadMode()
+                            overlayVisible = DexOverlayService.hasOverlay()
                         },
                     ) {
                         Text(stringResource(R.string.innerdesk_resume_overlay))
@@ -290,21 +307,6 @@ class InnerDeskPanel(private val host: HostContext) {
                     stringResource(R.string.innerdesk_trackpad_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                AndroidView(
-                    factory = { ctx -> TouchpadView(ctx) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(260.dp),
-                    update = { pad ->
-                        pad.onMove = { dx, dy -> DexInput.move(dx * 2.8f, dy * 2.8f) }
-                        pad.onClick = { DexInput.click() }
-                        pad.onRightClick = { DexInput.clickRight() }
-                        pad.onScroll = { dx, dy -> DexInput.scroll(dx, dy) }
-                        pad.onPinchBegin = { x0, y0, x1, y1 -> DexInput.pinchBegin(x0, y0, x1, y1) }
-                        pad.onPinch = { x0, y0, x1, y1 -> DexInput.pinch(x0, y0, x1, y1) }
-                        pad.onPinchEnd = { DexInput.pinchEnd() }
-                    },
                 )
             }
 

@@ -9,19 +9,19 @@ package com.dexadvanced.innerdesk
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
-import android.content.Intent
+import android.content.res.Configuration
 import android.database.ContentObserver
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.hardware.display.DisplayManager
-import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.util.Log
 import android.util.TypedValue
+import android.view.Display
 import android.view.Gravity
 import android.view.SurfaceHolder
 import android.view.SurfaceView
@@ -46,12 +46,14 @@ class DexOverlayService : AccessibilityService() {
     private var arrowView: TextView? = null
     private var menuView: View? = null
     private var loadingLabel: TextView? = null
+    private var touchpadView: TouchpadView? = null
+    private var trackpadBar: View? = null
     private var scope: CoroutineScope? = null
     private var activeDisplayId = -1
     private var lastAppliedSpec: String? = null
     private var menuOpen = false
     private var applyingSpec = false
-    private var parkingOverlay = false
+    private var inTrackpadMode = false
     private var watchingOverlay = false
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -82,7 +84,11 @@ class DexOverlayService : AccessibilityService() {
                 mainHandler.post { restoreOverlayIfStolen() }
             }
         }
-        override fun onDisplayChanged(displayId: Int) = Unit
+        override fun onDisplayChanged(displayId: Int) {
+            if (displayId == Display.DEFAULT_DISPLAY) {
+                mainHandler.post { relayoutOverlay() }
+            }
+        }
     }
 
     override fun onServiceConnected() {
@@ -131,6 +137,11 @@ class DexOverlayService : AccessibilityService() {
 
     override fun onInterrupt() = Unit
 
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        mainHandler.post { relayoutOverlay() }
+    }
+
     override fun onDestroy() {
         unwatchOverlayDisplay()
         fullCleanup()
@@ -148,6 +159,7 @@ class DexOverlayService : AccessibilityService() {
         activeDisplayId = displayId
         lastAppliedSpec = spec
         menuOpen = false
+        inTrackpadMode = false
         scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 
         val screen = OverlayCanvas.screen(this)
@@ -165,11 +177,13 @@ class DexOverlayService : AccessibilityService() {
         }
 
         val container = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
+        val plan = desktopSize()
+        val fit = OverlayFit.contain(plan.first, plan.second, screen.width, screen.height)
         val sv = SurfaceView(this)
         container.addView(sv, FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT,
-            FrameLayout.LayoutParams.MATCH_PARENT,
-        ))
+            fit.width,
+            fit.height,
+        ).apply { gravity = Gravity.CENTER })
 
         val label = TextView(this).apply {
             text = getString(R.string.innerdesk_status_starting)
@@ -199,6 +213,23 @@ class DexOverlayService : AccessibilityService() {
         arrowView = arrow
         menuView = menu
 
+        val pad = buildTrackpad().apply { visibility = View.GONE }
+        container.addView(pad, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT,
+        ))
+        touchpadView = pad
+
+        val bar = buildTrackpadBar().apply { visibility = View.GONE }
+        container.addView(bar, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+        ).apply {
+            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            topMargin = dp(12)
+        })
+        trackpadBar = bar
+
         sv.holder.addCallback(object : SurfaceHolder.Callback {
             override fun surfaceCreated(holder: SurfaceHolder) {
                 if (activeDisplayId >= 0) startMirror(activeDisplayId, sv)
@@ -208,7 +239,7 @@ class DexOverlayService : AccessibilityService() {
                 if (activeDisplayId >= 0 && width > 0 && height > 0) startMirror(activeDisplayId, sv)
             }
             override fun surfaceDestroyed(holder: SurfaceHolder) {
-                if (!applyingSpec && !parkingOverlay) OverlayMirror.stop()
+                if (!applyingSpec && !inTrackpadMode) OverlayMirror.stop()
             }
         })
         sv.setOnTouchListener { v, ev -> OverlayTouch.handle(v, ev, activeDisplayId) }
@@ -218,7 +249,7 @@ class DexOverlayService : AccessibilityService() {
         overlayParams = params
         surfaceView = sv
         watchOverlayDisplay()
-        Log.d(TAG, "showFullscreenMirror d=$displayId")
+        Log.d(TAG, "showFullscreenMirror d=$displayId spec=$spec")
     }
 
     fun attachDisplay(displayId: Int, spec: String) {
@@ -228,6 +259,54 @@ class DexOverlayService : AccessibilityService() {
         watchOverlayDisplay()
         surfaceView?.let { startMirror(displayId, it) }
         loadingLabel?.visibility = View.GONE
+    }
+
+    private fun desktopSize(): Pair<Int, Int> {
+        val w = InnerDeskSession.overlayDisplayW.takeIf { it > 0 } ?: OverlayCanvas.DESKTOP_WIDTH
+        val h = InnerDeskSession.overlayDisplayH.takeIf { it > 0 } ?: OverlayCanvas.DESKTOP_HEIGHT
+        return w to h
+    }
+
+    private fun buildTrackpad(): TouchpadView = TouchpadView(this).apply {
+        setBackgroundColor(Color.rgb(16, 16, 18))
+        onMove = { dx, dy -> DexInput.move(dx * 2.8f, dy * 2.8f) }
+        onClick = { DexInput.click() }
+        onRightClick = { DexInput.clickRight() }
+        onScroll = { dx, dy -> DexInput.scroll(dx, dy) }
+        onPinchBegin = { x0, y0, x1, y1 -> DexInput.pinchBegin(x0, y0, x1, y1) }
+        onPinch = { x0, y0, x1, y1 -> DexInput.pinch(x0, y0, x1, y1) }
+        onPinchEnd = { DexInput.pinchEnd() }
+    }
+
+    private fun buildTrackpadBar(): LinearLayout = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        background = GradientDrawable().apply {
+            cornerRadius = dp(20).toFloat()
+            setColor(Color.argb(225, 18, 18, 18))
+        }
+        setPadding(dp(6), dp(6), dp(6), dp(6))
+        addView(trackpadBarButton(getString(R.string.innerdesk_resume_overlay)) { resumeOverlay() })
+        addView(trackpadBarButton(getString(R.string.innerdesk_overlay_close)) {
+            InnerDeskSession.stop(this@DexOverlayService)
+        })
+    }
+
+    private fun trackpadBarButton(label: String, onClick: () -> Unit): TextView = TextView(this).apply {
+        text = label
+        setTextColor(Color.WHITE)
+        textSize = 14f
+        gravity = Gravity.CENTER
+        setPadding(dp(14), dp(10), dp(14), dp(10))
+        background = GradientDrawable().apply {
+            cornerRadius = dp(14).toFloat()
+            setColor(Color.argb(48, 255, 255, 255))
+        }
+        layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+        ).apply { setMargins(dp(4), 0, dp(4), 0) }
+        setOnClickListener { onClick() }
     }
 
     private fun buildArrow(): TextView = TextView(this).apply {
@@ -291,35 +370,74 @@ class DexOverlayService : AccessibilityService() {
         arrowView?.text = "‹"
     }
 
-    /** Parks the overlay window so the in-app trackpad panel is reachable. */
+    /** Switches the existing full-screen overlay to a giant touchpad. */
     private fun openTrackpad() {
         hideMenu()
-        parkOverlay()
-        val launch = packageManager.getLaunchIntentForPackage(packageName) ?: return
-        launch.putExtra(InnerDeskSession.OPEN_TRACKPAD, true)
-        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        startActivity(launch)
+        openTrackpadMode()
     }
 
     fun resumeOverlay() {
-        if (overlayView != null) return
-        val id = activeDisplayId.takeIf { it >= 0 } ?: return
-        val spec = lastAppliedSpec ?: OverlayCanvas.plan(this).spec
-        showFullscreenMirror(id, spec)
+        if (overlayView == null) {
+            val id = activeDisplayId.takeIf { it >= 0 } ?: return
+            val spec = lastAppliedSpec ?: OverlayCanvas.plan(this).spec
+            showFullscreenMirror(id, spec)
+        }
+        inTrackpadMode = false
+        touchpadView?.visibility = View.GONE
+        trackpadBar?.visibility = View.GONE
+        arrowView?.visibility = View.VISIBLE
+        menuView?.visibility = View.GONE
+        InnerDeskSession.setTrackpadMode(false)
+        relayoutOverlay()
     }
 
-    private fun parkOverlay() {
-        parkingOverlay = true
-        try {
-            overlayView?.let { (getSystemService(WINDOW_SERVICE) as WindowManager).removeView(it) }
-        } catch (_: Exception) {}
-        overlayView = null
-        overlayParams = null
-        surfaceView = null
-        arrowView = null
-        menuView = null
-        loadingLabel = null
-        parkingOverlay = false
+    private fun openTrackpadMode(): Boolean {
+        if (!InnerDeskSession.dexRunning) return false
+        if (overlayView == null) {
+            val id = activeDisplayId.takeIf { it >= 0 }
+                ?: InnerDeskSupport.overlayDisplayId(
+                    this,
+                    InnerDeskSession.overlayDisplayW,
+                    InnerDeskSession.overlayDisplayH,
+                    InnerDeskSession.overlayDpi,
+                )
+                ?: return false
+            val spec = lastAppliedSpec ?: OverlayCanvas.plan(this).spec
+            showFullscreenMirror(id, spec)
+        }
+        if (overlayView == null) return false
+        hideMenu()
+        inTrackpadMode = true
+        arrowView?.visibility = View.GONE
+        menuView?.visibility = View.GONE
+        touchpadView?.visibility = View.VISIBLE
+        trackpadBar?.visibility = View.VISIBLE
+        DexInput.resetPointer()
+        InnerDeskSession.setTrackpadMode(true)
+        relayoutOverlay()
+        return true
+    }
+
+    private fun relayoutOverlay() {
+        val container = overlayView ?: return
+        val params = overlayParams ?: return
+        val screen = OverlayCanvas.screen(this)
+        if (params.width != screen.width || params.height != screen.height) {
+            params.width = screen.width
+            params.height = screen.height
+            try {
+                (getSystemService(WINDOW_SERVICE) as WindowManager).updateViewLayout(container, params)
+            } catch (_: Exception) {}
+        }
+        val sv = surfaceView ?: return
+        val plan = desktopSize()
+        val fit = OverlayFit.contain(plan.first, plan.second, screen.width, screen.height)
+        val lp = sv.layoutParams
+        if (lp is FrameLayout.LayoutParams && (lp.width != fit.width || lp.height != fit.height)) {
+            lp.width = fit.width
+            lp.height = fit.height
+            sv.layoutParams = lp
+        }
     }
 
     private fun overlayFlags(): Int =
@@ -398,14 +516,17 @@ class DexOverlayService : AccessibilityService() {
                 repeat(35) {
                     id = InnerDeskSupport.overlayDisplayId(
                         this@DexOverlayService,
-                        plan.screen.width,
-                        plan.screen.height,
-                        plan.screen.dpi,
+                        plan.width,
+                        plan.height,
+                        plan.dpi,
                     )
                     if (id != null) return@repeat
                     delay(150)
                 }
-                id?.let { attachDisplay(it, spec) }
+                id?.let {
+                    attachDisplay(it, spec)
+                    relayoutOverlay()
+                }
             } catch (_: Exception) {
                 // Keep the current overlay; the next watchdog pass retries.
             } finally {
@@ -420,6 +541,8 @@ class DexOverlayService : AccessibilityService() {
         mainHandler.removeCallbacks(keepOverlayRunnable)
         lastAppliedSpec = null
         applyingSpec = false
+        inTrackpadMode = false
+        InnerDeskSession.setTrackpadMode(false)
         scope?.cancel()
         scope = null
         OverlayMirror.stop()
@@ -432,6 +555,8 @@ class DexOverlayService : AccessibilityService() {
         arrowView = null
         menuView = null
         loadingLabel = null
+        touchpadView = null
+        trackpadBar = null
     }
 
     private fun fullCleanup() {
@@ -454,6 +579,14 @@ class DexOverlayService : AccessibilityService() {
         fun hasOverlay(): Boolean = instance?.overlayView != null
 
         fun activeDisplay(): Int? = instance?.activeDisplayId?.takeIf { it >= 0 }
+
+        fun enterTrackpadMode(): Boolean = instance?.openTrackpadMode() == true
+
+        fun exitTrackpadMode() {
+            instance?.resumeOverlay()
+        }
+
+        fun isTrackpadMode(): Boolean = instance?.inTrackpadMode == true
 
         /** Returns null when the overlay window is visible, otherwise the exact error. */
         fun show(displayId: Int, spec: String): String? {

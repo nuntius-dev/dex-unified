@@ -90,9 +90,9 @@ object OverlayMirror {
         val surface = surfaceView.holder.surface
         if (!surface.isValid) return failStart(displayId, "surface not valid")
         val parent = try { surfaceView.surfaceControl } catch (_: Exception) { null }
-        val width = surfaceView.width.takeIf { it > 0 } ?: OverlayCanvas.screen(context).width
-        val height = surfaceView.height.takeIf { it > 0 } ?: OverlayCanvas.screen(context).height
-        val targetDpi = dpi.takeIf { it > 0 } ?: 420
+        val width = surfaceView.width.takeIf { it > 0 } ?: OverlayCanvas.DESKTOP_WIDTH
+        val height = surfaceView.height.takeIf { it > 0 } ?: OverlayCanvas.DESKTOP_HEIGHT
+        val targetDpi = dpi.takeIf { it > 0 } ?: OverlayCanvas.DESKTOP_DPI
         val existing = getService()
         if (existing != null) return doStartMirror(existing, displayId, surface, parent, width, height, targetDpi)
         pendingStart = PendingMirror(displayId, surface, parent, width, height, targetDpi)

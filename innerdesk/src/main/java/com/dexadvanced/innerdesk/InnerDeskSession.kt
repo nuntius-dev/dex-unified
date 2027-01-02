@@ -34,6 +34,7 @@ data class InnerDeskState(
     val width: Int = 0,
     val height: Int = 0,
     val dpi: Int = 0,
+    val trackpad: Boolean = false,
 )
 
 /** Owns the MVP desktop session and the state shown by the module panel. */
@@ -54,7 +55,7 @@ object InnerDeskSession {
         private set
     @Volatile var overlayDisplayH: Int = 0
         private set
-    @Volatile var overlayDpi: Int = 420
+    @Volatile var overlayDpi: Int = OverlayCanvas.DESKTOP_DPI
         private set
     @Volatile var activeDisplayId: Int = -1
         private set
@@ -109,17 +110,17 @@ object InnerDeskSession {
                 repeat(35) {
                     displayId = InnerDeskSupport.overlayDisplayId(
                         app,
-                        plan.screen.width,
-                        plan.screen.height,
-                        plan.screen.dpi,
+                        plan.width,
+                        plan.height,
+                        plan.dpi,
                     )
                     if (displayId != null) return@repeat
                     delay(150)
                 }
                 val id = displayId ?: throw IllegalStateException("Overlay display did not appear")
-                overlayDisplayW = plan.screen.width
-                overlayDisplayH = plan.screen.height
-                overlayDpi = plan.screen.dpi
+                overlayDisplayW = plan.width
+                overlayDisplayH = plan.height
+                overlayDpi = plan.dpi
                 val overlayError = DexOverlayService.show(id, plan.spec)
                 if (overlayError != null) {
                     activeDisplayId = -1
@@ -127,13 +128,14 @@ object InnerDeskSession {
                 }
                 activeDisplayId = id
                 dexRunning = true
+                DexInput.resetPointer()
                 HudService.showSession(app)
                 _state.value = InnerDeskState(
                     running = true,
                     displayId = id,
-                    width = plan.screen.width,
-                    height = plan.screen.height,
-                    dpi = plan.screen.dpi,
+                    width = plan.width,
+                    height = plan.height,
+                    dpi = plan.dpi,
                 )
             } catch (e: Exception) {
                 stopInternal(app, clearSettings = true)
@@ -167,6 +169,12 @@ object InnerDeskSession {
             }
         }
         _state.value = InnerDeskState()
+    }
+
+    fun setTrackpadMode(active: Boolean) {
+        val current = _state.value
+        if (!current.running || current.trackpad == active) return
+        _state.value = current.copy(trackpad = active)
     }
 
     fun handleMirrorDisconnected() {

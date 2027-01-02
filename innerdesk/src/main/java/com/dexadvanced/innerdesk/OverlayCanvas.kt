@@ -14,6 +14,15 @@ object OverlayCanvas {
 
     const val OVERLAY_FLAGS = "own_content_only,should_show_system_decorations,gravity_top_left"
 
+    /**
+     * Fixed landscape desktop preset for the simulated display. Keeping width
+     * greater than height makes Samsung DeX start in desktop/landscape mode and
+     * avoids inheriting the phone's portrait metrics and very high DPI.
+     */
+    const val DESKTOP_WIDTH = 1920
+    const val DESKTOP_HEIGHT = 1080
+    const val DESKTOP_DPI = 213
+
     data class Plan(val screen: Screen, val width: Int, val height: Int, val dpi: Int) {
         val spec: String get() = specString(width, height, dpi)
     }
@@ -21,7 +30,7 @@ object OverlayCanvas {
     fun screen(context: Context): Screen {
         val wm = context.getSystemService(WindowManager::class.java)
         val bounds = wm.maximumWindowMetrics.bounds
-        val dpi = context.resources.displayMetrics.densityDpi.coerceIn(160, 560)
+        val dpi = context.resources.displayMetrics.densityDpi.coerceIn(120, 800)
         return Screen(
             width = bounds.width().coerceAtLeast(1),
             height = bounds.height().coerceAtLeast(1),
@@ -31,7 +40,7 @@ object OverlayCanvas {
 
     fun plan(context: Context): Plan {
         val screen = screen(context)
-        return Plan(screen, screen.width, screen.height, screen.dpi)
+        return Plan(screen, DESKTOP_WIDTH, DESKTOP_HEIGHT, DESKTOP_DPI)
     }
 
     fun specString(width: Int, height: Int, dpi: Int): String =
