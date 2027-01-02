@@ -25,18 +25,42 @@ import com.dexadvanced.shizuku.ShizukuStatus
 class InnerDeskFeatureEntry : ModularFeature {
     override val id: String = "innerdesk"
     private var panel: InnerDeskPanel? = null
+    private var host: HostContext? = null
+    private var pendingCast = false
 
     override suspend fun prepareForPackageChange(context: Context) {
         InnerDeskSession.shutdownBlocking(context)
         CoreServices.resources().release(id)
     }
 
-    override fun handlesIntent(intent: Intent): Boolean =
-        intent.getBooleanExtra(InnerDeskSession.OPEN_PAGE, false) ||
+    override fun handlesIntent(intent: Intent): Boolean {
+        if (intent.getBooleanExtra(InnerDeskSession.OPEN_CAST, false)) {
+            intent.removeExtra(InnerDeskSession.OPEN_CAST)
+            val current = host
+            if (current != null && !current.activity.isDestroyed) {
+                current.activity.runOnUiThread { com.dexadvanced.innerdesk.DexCastViewer.open(current.activity) }
+            } else {
+                pendingCast = true
+            }
+            return true
+        }
+        return intent.getBooleanExtra(InnerDeskSession.OPEN_PAGE, false) ||
             intent.getBooleanExtra(InnerDeskSession.OPEN_TRACKPAD, false)
+    }
 
     override fun onHostCreate(host: HostContext, savedInstanceState: Bundle?) {
+        this.host = host
+        com.dexadvanced.innerdesk.DexCastViewer.attachHost(host.activity)
         panel = InnerDeskPanel(host)
+    }
+
+    override fun onHostResume(host: HostContext) {
+        val castIntent = host.activity.intent?.getBooleanExtra(InnerDeskSession.OPEN_CAST, false) == true
+        if (pendingCast || castIntent) {
+            pendingCast = false
+            host.activity.intent?.removeExtra(InnerDeskSession.OPEN_CAST)
+            com.dexadvanced.innerdesk.DexCastViewer.open(host.activity)
+        }
     }
 
     override fun onHostStop(host: HostContext) {
@@ -48,7 +72,13 @@ class InnerDeskFeatureEntry : ModularFeature {
     }
 
     override fun onHostDestroy() {
+        host?.let { com.dexadvanced.innerdesk.DexCastViewer.detachHost(it.activity) }
+        host = null
         panel = null
+    }
+
+    override fun onHostConfigurationChanged() {
+        com.dexadvanced.innerdesk.DexCastViewer.onConfigurationChanged()
     }
 
     @Composable
@@ -96,7 +126,7 @@ class InnerDeskFeatureEntry : ModularFeature {
             "innerdesk.overlay=${com.dexadvanced.innerdesk.DexOverlayService.hasOverlay()}",
             "innerdesk.bubble=${com.dexadvanced.innerdesk.DexOverlayService.hasBubble()}",
             "innerdesk.minimized=${state.minimized}",
-            "innerdesk.castViewer=${com.dexadvanced.innerdesk.DexCastViewerActivity.isRunning()}",
+            "innerdesk.castViewer=${com.dexadvanced.innerdesk.DexCastViewer.isRunning()}",
             "innerdesk.castTrackpad=${com.dexadvanced.innerdesk.DexOverlayService.isCastTrackpadMode()}",
         )
     }

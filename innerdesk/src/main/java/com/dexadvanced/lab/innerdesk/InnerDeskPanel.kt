@@ -52,7 +52,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.dexadvanced.bridge.HostContext
-import com.dexadvanced.innerdesk.DexCastViewerActivity
+import com.dexadvanced.innerdesk.DexCastViewer
 import com.dexadvanced.innerdesk.DexOverlayService
 import com.dexadvanced.innerdesk.InnerDeskSession
 import com.dexadvanced.innerdesk.InnerDeskSupport
@@ -76,7 +76,7 @@ class InnerDeskPanel(private val host: HostContext) {
         var accessibilityEnabled by remember { mutableStateOf(InnerDeskSession.isAccessibilityEnabled(context)) }
         var accessibilityConnected by remember { mutableStateOf(DexOverlayService.isRunning()) }
         var overlayVisible by remember { mutableStateOf(DexOverlayService.hasOverlay()) }
-        var castViewerActive by remember { mutableStateOf(DexCastViewerActivity.isRunning()) }
+        var castViewerActive by remember { mutableStateOf(DexCastViewer.isRunning()) }
         var orientationChanged by remember { mutableStateOf(false) }
         val accessibilityOn = accessibilityEnabled && accessibilityConnected
         val trackpadOpen = state.trackpad
@@ -111,7 +111,7 @@ class InnerDeskPanel(private val host: HostContext) {
                     accessibilityEnabled = InnerDeskSession.isAccessibilityEnabled(context)
                     accessibilityConnected = DexOverlayService.isRunning()
                     overlayVisible = DexOverlayService.hasOverlay()
-                    castViewerActive = DexCastViewerActivity.isRunning()
+                    castViewerActive = DexCastViewer.isRunning()
                 }
             }
             lifecycleOwner.lifecycle.addObserver(observer)
@@ -124,7 +124,7 @@ class InnerDeskPanel(private val host: HostContext) {
                     accessibilityEnabled = InnerDeskSession.isAccessibilityEnabled(context)
                     accessibilityConnected = DexOverlayService.isRunning()
                     overlayVisible = DexOverlayService.hasOverlay()
-                    castViewerActive = DexCastViewerActivity.isRunning()
+                    castViewerActive = DexCastViewer.isRunning()
                 }
                 delay(1000)
             }
@@ -299,7 +299,7 @@ class InnerDeskPanel(private val host: HostContext) {
                 OutlinedButton(
                     enabled = state.running && !trackpadOpen,
                     onClick = {
-                        if (castViewerActive || DexCastViewerActivity.isRunning()) {
+                        if (castViewerActive || DexCastViewer.isRunning()) {
                             DexOverlayService.showCastTrackpad()
                         } else if (DexOverlayService.enterTrackpadMode()) {
                             overlayVisible = DexOverlayService.hasOverlay()
@@ -332,7 +332,7 @@ class InnerDeskPanel(private val host: HostContext) {
                 OutlinedButton(
                     enabled = state.running && !state.busy,
                     onClick = {
-                        castViewerActive = DexCastViewerActivity.launch(context)
+                        castViewerActive = DexCastViewer.launch(context)
                     },
                 ) {
                     Text(stringResource(R.string.innerdesk_cast_start))

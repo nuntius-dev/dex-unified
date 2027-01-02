@@ -42,6 +42,7 @@ data class InnerDeskState(
 object InnerDeskSession {
     const val OPEN_PAGE = "com.dexadvanced.innerdesk.OPEN_PAGE"
     const val OPEN_TRACKPAD = "com.dexadvanced.innerdesk.OPEN_TRACKPAD"
+    const val OPEN_CAST = "com.dexadvanced.innerdesk.OPEN_CAST"
 
     private val main = Handler(Looper.getMainLooper())
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
@@ -183,7 +184,7 @@ object InnerDeskSession {
         activeDisplayId = -1
         main.post {
             DexOverlayService.hide()
-            DexCastViewerActivity.close()
+            DexCastViewer.close()
         }
         HudService.stopQuiet(context)
         scope.launch(Dispatchers.IO) {

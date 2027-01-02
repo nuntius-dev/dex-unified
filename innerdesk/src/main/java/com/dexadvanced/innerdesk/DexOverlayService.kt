@@ -100,7 +100,7 @@ class DexOverlayService : AccessibilityService() {
 
     private val displayListener = object : DisplayManager.DisplayListener {
         override fun onDisplayAdded(displayId: Int) {
-            if (InnerDeskSession.dexRunning && (overlayView != null || DexCastViewerActivity.isRunning())) {
+            if (InnerDeskSession.dexRunning && (overlayView != null || DexCastViewer.isRunning())) {
                 mainHandler.post { rebindMirror() }
             }
         }
@@ -571,7 +571,7 @@ class DexOverlayService : AccessibilityService() {
         })
         menu.addView(bubbleMenuButton(getString(R.string.innerdesk_bubble_trackpad)) {
             hideBubbleMenu()
-            if (DexCastViewerActivity.isRunning()) {
+            if (DexCastViewer.isRunning()) {
                 openCastTrackpadMode()
             } else {
                 openTrackpadMode()
@@ -579,7 +579,7 @@ class DexOverlayService : AccessibilityService() {
         })
         menu.addView(bubbleMenuButton(getString(R.string.innerdesk_bubble_cast)) {
             hideBubbleMenu()
-            DexCastViewerActivity.launch(this@DexOverlayService)
+            DexCastViewer.launch(this@DexOverlayService)
         })
         menu.addView(bubbleMenuButton(getString(R.string.innerdesk_bubble_close)) {
             hideBubbleMenu()
@@ -763,7 +763,7 @@ class DexOverlayService : AccessibilityService() {
             if (activeDisplayId >= 0) startMirror(activeDisplayId, sv)
             return
         }
-        DexCastViewerActivity.rebindMirror()
+        DexCastViewer.rebindMirror()
     }
 
     private fun watchOverlayDisplay() {
