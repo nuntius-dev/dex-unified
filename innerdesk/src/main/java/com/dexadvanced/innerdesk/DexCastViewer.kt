@@ -98,7 +98,6 @@ object DexCastViewer {
         InnerDeskLog.log("cast", "open requested running=${InnerDeskSession.dexRunning} destroyed=${activity.isDestroyed} active=$active")
         if (!InnerDeskSession.dexRunning || activity.isDestroyed) return false
         if (active && activityRef?.get() === activity && root != null) {
-            restartMirror()
             return true
         }
         if (active) closeInternal()

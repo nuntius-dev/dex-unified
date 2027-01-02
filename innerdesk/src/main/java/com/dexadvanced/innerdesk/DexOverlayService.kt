@@ -100,7 +100,10 @@ class DexOverlayService : AccessibilityService() {
 
     private val displayListener = object : DisplayManager.DisplayListener {
         override fun onDisplayAdded(displayId: Int) {
-            if (InnerDeskSession.dexRunning && (overlayView != null || DexCastViewer.isRunning())) {
+            // The cast viewer mirror creates its own VirtualDisplay; reacting to that
+            // display addition would restart the mirror in an endless loop.
+            if (!InnerDeskSession.dexRunning || DexCastViewer.isRunning()) return
+            if (overlayView != null) {
                 mainHandler.post { rebindMirror() }
             }
         }
@@ -305,7 +308,11 @@ class DexOverlayService : AccessibilityService() {
         activeDisplayId = displayId
         lastAppliedSpec = spec
         watchOverlayDisplay()
-        surfaceView?.let { startMirror(displayId, it) }
+        if (DexCastViewer.isRunning()) {
+            DexCastViewer.rebindMirror()
+        } else {
+            surfaceView?.let { startMirror(displayId, it) }
+        }
         loadingLabel?.visibility = View.GONE
     }
 
@@ -784,12 +791,14 @@ class DexOverlayService : AccessibilityService() {
     }
 
     private fun rebindMirror() {
-        val sv = surfaceView
-        if (sv != null) {
-            if (activeDisplayId >= 0) startMirror(activeDisplayId, sv)
+        if (DexCastViewer.isRunning()) {
+            DexCastViewer.rebindMirror()
             return
         }
-        DexCastViewer.rebindMirror()
+        val sv = surfaceView
+        if (sv != null && activeDisplayId >= 0) {
+            startMirror(activeDisplayId, sv)
+        }
     }
 
     private fun watchOverlayDisplay() {
