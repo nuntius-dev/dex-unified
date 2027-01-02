@@ -181,7 +181,10 @@ object InnerDeskSession {
         dexRunning = false
         hostBackgrounded = false
         activeDisplayId = -1
-        main.post { DexOverlayService.hide() }
+        main.post {
+            DexOverlayService.hide()
+            DexCastViewerActivity.close()
+        }
         HudService.stopQuiet(context)
         scope.launch(Dispatchers.IO) {
             if (clearSettings) {

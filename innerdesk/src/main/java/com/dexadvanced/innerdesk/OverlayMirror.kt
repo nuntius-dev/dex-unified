@@ -36,6 +36,8 @@ object OverlayMirror {
     @Volatile private var bindLatch: CountDownLatch? = null
     @Volatile private var lastBindResult: String? = null
     private var pendingStart: PendingMirror? = null
+    @Volatile private var generation = 0L
+    @Volatile private var activeSurface: Surface? = null
 
     var onDisconnected: (() -> Unit)? = null
     var onMirrorError: ((String) -> Unit)? = null
@@ -48,6 +50,7 @@ object OverlayMirror {
         val width: Int,
         val height: Int,
         val dpi: Int,
+        val generation: Long,
     )
 
     fun getService(): IInnerDeskMirror? = service?.takeIf { it.asBinder().pingBinder() }
@@ -85,6 +88,8 @@ object OverlayMirror {
     }
 
     fun start(context: Context, displayId: Int, surfaceView: SurfaceView, dpi: Int): String {
+        val runGeneration = ++generation
+        activeSurface = null
         try { getService()?.stopMirror() } catch (_: Exception) {}
         pendingStart = null
         val surface = surfaceView.holder.surface
@@ -94,8 +99,10 @@ object OverlayMirror {
         val height = surfaceView.height.takeIf { it > 0 } ?: OverlayCanvas.DESKTOP_HEIGHT
         val targetDpi = dpi.takeIf { it > 0 } ?: OverlayCanvas.DESKTOP_DPI
         val existing = getService()
-        if (existing != null) return doStartMirror(existing, displayId, surface, parent, width, height, targetDpi)
-        pendingStart = PendingMirror(displayId, surface, parent, width, height, targetDpi)
+        if (existing != null) {
+            return doStartMirror(existing, displayId, surface, parent, width, height, targetDpi, runGeneration)
+        }
+        pendingStart = PendingMirror(displayId, surface, parent, width, height, targetDpi, runGeneration)
         val bound = bind(context)
         if (bound != "binding" && !isMirrorOk(bound)) {
             pendingStart = null
@@ -144,11 +151,11 @@ object OverlayMirror {
                 val pending = pendingStart
                 pendingStart = null
                 report("Mirror: service connected (uid=$uid)")
-                if (pending != null) {
+                if (pending != null && pending.generation == generation) {
                     val mirror = getService()
                     if (mirror != null) {
                         report(doStartMirror(mirror, pending.displayId, pending.surface, pending.parent,
-                            pending.width, pending.height, pending.dpi))
+                            pending.width, pending.height, pending.dpi, pending.generation))
                     }
                 }
             }
@@ -188,15 +195,23 @@ object OverlayMirror {
         width: Int,
         height: Int,
         dpi: Int,
+        runGeneration: Long,
     ): String = try {
-        val result = mirror.startMirror(displayId, surface, parent, width, height, dpi)
-            ?: "empty response"
-        if (isMirrorOk(result)) {
-            Log.d(TAG, "startMirror d=$displayId: $result")
-            result.lines().filter { it.isNotBlank() }.forEach(::report)
-            result
+        if (runGeneration != generation) {
+            "superseded"
         } else {
-            failStart(displayId, result)
+            val result = mirror.startMirror(displayId, surface, parent, width, height, dpi)
+                ?: "empty response"
+            if (runGeneration == generation && isMirrorOk(result)) {
+                activeSurface = surface
+                Log.d(TAG, "startMirror d=$displayId: $result")
+                result.lines().filter { it.isNotBlank() }.forEach(::report)
+                result
+            } else if (runGeneration != generation) {
+                "superseded"
+            } else {
+                failStart(displayId, result)
+            }
         }
     } catch (e: Exception) {
         val message = "startMirror d=$displayId failed: ${e.cause?.message ?: e.message}"
@@ -224,11 +239,19 @@ object OverlayMirror {
     }
 
     fun stop() {
+        val stopGeneration = ++generation
         pendingStart = null
+        activeSurface = null
         val current = getService()
         Thread {
+            if (stopGeneration != generation) return@Thread
             try { current?.stopMirror() } catch (_: Exception) {}
         }.start()
+    }
+
+    /** Stops the mirror only if the given Surface still owns it. */
+    fun stopForSurface(surface: Surface) {
+        if (activeSurface == surface) stop()
     }
 
     fun release(context: Context) {

@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.dexadvanced.bridge.HostContext
+import com.dexadvanced.innerdesk.DexCastViewerActivity
 import com.dexadvanced.innerdesk.DexOverlayService
 import com.dexadvanced.innerdesk.InnerDeskSession
 import com.dexadvanced.innerdesk.InnerDeskSupport
@@ -75,6 +76,7 @@ class InnerDeskPanel(private val host: HostContext) {
         var accessibilityEnabled by remember { mutableStateOf(InnerDeskSession.isAccessibilityEnabled(context)) }
         var accessibilityConnected by remember { mutableStateOf(DexOverlayService.isRunning()) }
         var overlayVisible by remember { mutableStateOf(DexOverlayService.hasOverlay()) }
+        var castViewerActive by remember { mutableStateOf(DexCastViewerActivity.isRunning()) }
         var orientationChanged by remember { mutableStateOf(false) }
         val accessibilityOn = accessibilityEnabled && accessibilityConnected
         val trackpadOpen = state.trackpad
@@ -109,6 +111,7 @@ class InnerDeskPanel(private val host: HostContext) {
                     accessibilityEnabled = InnerDeskSession.isAccessibilityEnabled(context)
                     accessibilityConnected = DexOverlayService.isRunning()
                     overlayVisible = DexOverlayService.hasOverlay()
+                    castViewerActive = DexCastViewerActivity.isRunning()
                 }
             }
             lifecycleOwner.lifecycle.addObserver(observer)
@@ -121,6 +124,7 @@ class InnerDeskPanel(private val host: HostContext) {
                     accessibilityEnabled = InnerDeskSession.isAccessibilityEnabled(context)
                     accessibilityConnected = DexOverlayService.isRunning()
                     overlayVisible = DexOverlayService.hasOverlay()
+                    castViewerActive = DexCastViewerActivity.isRunning()
                 }
                 delay(1000)
             }
@@ -247,7 +251,13 @@ class InnerDeskPanel(private val host: HostContext) {
                 else -> stringResource(R.string.innerdesk_status_idle)
             }
             Text(status, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
-            if (state.running && state.minimized) {
+            if (state.running && castViewerActive) {
+                Text(
+                    stringResource(R.string.innerdesk_cast_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else if (state.running && state.minimized) {
                 Text(
                     stringResource(R.string.innerdesk_minimized_hint),
                     style = MaterialTheme.typography.bodySmall,
@@ -289,7 +299,9 @@ class InnerDeskPanel(private val host: HostContext) {
                 OutlinedButton(
                     enabled = state.running && !trackpadOpen,
                     onClick = {
-                        if (DexOverlayService.enterTrackpadMode()) {
+                        if (castViewerActive || DexCastViewerActivity.isRunning()) {
+                            DexOverlayService.showCastTrackpad()
+                        } else if (DexOverlayService.enterTrackpadMode()) {
                             overlayVisible = DexOverlayService.hasOverlay()
                         }
                     },
@@ -314,6 +326,17 @@ class InnerDeskPanel(private val host: HostContext) {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedButton(
+                    enabled = state.running && !state.busy,
+                    onClick = {
+                        castViewerActive = DexCastViewerActivity.launch(context)
+                    },
+                ) {
+                    Text(stringResource(R.string.innerdesk_cast_start))
+                }
             }
 
             Spacer(Modifier.height(8.dp))

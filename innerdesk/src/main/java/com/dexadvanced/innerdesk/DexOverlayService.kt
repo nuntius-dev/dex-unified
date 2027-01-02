@@ -55,6 +55,8 @@ class DexOverlayService : AccessibilityService() {
     private var bubbleView: TextView? = null
     private var bubbleParams: WindowManager.LayoutParams? = null
     private var bubbleMenuView: LinearLayout? = null
+    private var castTrackpadView: FrameLayout? = null
+    private var castTrackpadParams: WindowManager.LayoutParams? = null
     private var bubbleX = 0
     private var bubbleY = 0
     private var bubbleMenuOpen = false
@@ -98,7 +100,7 @@ class DexOverlayService : AccessibilityService() {
 
     private val displayListener = object : DisplayManager.DisplayListener {
         override fun onDisplayAdded(displayId: Int) {
-            if (InnerDeskSession.dexRunning && overlayView != null) {
+            if (InnerDeskSession.dexRunning && (overlayView != null || DexCastViewerActivity.isRunning())) {
                 mainHandler.post { rebindMirror() }
             }
         }
@@ -112,6 +114,7 @@ class DexOverlayService : AccessibilityService() {
                 mainHandler.post {
                     relayoutOverlay()
                     relayoutBubble()
+                    relayoutCastTrackpad()
                 }
             }
         }
@@ -169,6 +172,7 @@ class DexOverlayService : AccessibilityService() {
         mainHandler.post {
             relayoutOverlay()
             relayoutBubble()
+            relayoutCastTrackpad()
         }
     }
 
@@ -271,7 +275,7 @@ class DexOverlayService : AccessibilityService() {
                 if (activeDisplayId >= 0 && width > 0 && height > 0) startMirror(activeDisplayId, sv)
             }
             override fun surfaceDestroyed(holder: SurfaceHolder) {
-                if (!applyingSpec && !inTrackpadMode) OverlayMirror.stop()
+                if (!applyingSpec && !inTrackpadMode) OverlayMirror.stopForSurface(holder.surface)
             }
         })
         sv.setOnTouchListener { v, ev -> OverlayTouch.handle(v, ev, activeDisplayId) }
@@ -567,7 +571,15 @@ class DexOverlayService : AccessibilityService() {
         })
         menu.addView(bubbleMenuButton(getString(R.string.innerdesk_bubble_trackpad)) {
             hideBubbleMenu()
-            openTrackpadMode()
+            if (DexCastViewerActivity.isRunning()) {
+                openCastTrackpadMode()
+            } else {
+                openTrackpadMode()
+            }
+        })
+        menu.addView(bubbleMenuButton(getString(R.string.innerdesk_bubble_cast)) {
+            hideBubbleMenu()
+            DexCastViewerActivity.launch(this@DexOverlayService)
         })
         menu.addView(bubbleMenuButton(getString(R.string.innerdesk_bubble_close)) {
             hideBubbleMenu()
@@ -746,8 +758,12 @@ class DexOverlayService : AccessibilityService() {
     }
 
     private fun rebindMirror() {
-        val sv = surfaceView ?: return
-        if (activeDisplayId >= 0) startMirror(activeDisplayId, sv)
+        val sv = surfaceView
+        if (sv != null) {
+            if (activeDisplayId >= 0) startMirror(activeDisplayId, sv)
+            return
+        }
+        DexCastViewerActivity.rebindMirror()
     }
 
     private fun watchOverlayDisplay() {
@@ -835,6 +851,89 @@ class DexOverlayService : AccessibilityService() {
         }
     }
 
+    /** Phone-only trackpad while the cast viewer keeps the mirror on the TV. */
+    private fun openCastTrackpadMode(): Boolean {
+        if (!InnerDeskSession.dexRunning) return false
+        if (castTrackpadView != null) return true
+        val wm = getSystemService(WINDOW_SERVICE) as WindowManager
+        val screen = OverlayCanvas.screen(this)
+        val root = FrameLayout(this).apply { setBackgroundColor(Color.rgb(16, 16, 18)) }
+        val pad = buildTrackpad()
+        root.addView(pad, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT,
+        ))
+        val bar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = GradientDrawable().apply {
+                cornerRadius = dp(20).toFloat()
+                setColor(Color.argb(225, 18, 18, 18))
+            }
+            setPadding(dp(6), dp(6), dp(6), dp(6))
+        }
+        bar.addView(trackpadBarButton(getString(R.string.innerdesk_cast_trackpad_back)) {
+            closeCastTrackpadMode()
+        })
+        bar.addView(trackpadBarButton(getString(R.string.innerdesk_overlay_close)) {
+            InnerDeskSession.stop(this@DexOverlayService)
+        })
+        root.addView(bar, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+        ).apply {
+            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            topMargin = dp(12)
+        })
+        val params = WindowManager.LayoutParams(
+            screen.width,
+            screen.height,
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            PixelFormat.OPAQUE,
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+        }
+        return try {
+            wm.addView(root, params)
+            castTrackpadView = root
+            castTrackpadParams = params
+            DexInput.resetPointer()
+            Log.d(TAG, "Cast trackpad overlay shown")
+            true
+        } catch (e: Exception) {
+            Log.w(TAG, "Cast trackpad overlay failed", e)
+            false
+        }
+    }
+
+    private fun closeCastTrackpadMode(): Boolean {
+        val view = castTrackpadView ?: return false
+        castTrackpadView = null
+        castTrackpadParams = null
+        try {
+            (getSystemService(WINDOW_SERVICE) as WindowManager).removeView(view)
+        } catch (_: Exception) {}
+        return true
+    }
+
+    private fun relayoutCastTrackpad() {
+        val view = castTrackpadView ?: return
+        val params = castTrackpadParams ?: return
+        val screen = OverlayCanvas.screen(this)
+        if (params.width != screen.width || params.height != screen.height) {
+            params.width = screen.width
+            params.height = screen.height
+            try {
+                (getSystemService(WINDOW_SERVICE) as WindowManager).updateViewLayout(view, params)
+            } catch (_: Exception) {}
+        }
+    }
+
     private fun detachOverlayView() {
         hideMenu()
         inTrackpadMode = false
@@ -858,6 +957,7 @@ class DexOverlayService : AccessibilityService() {
 
     fun hideOverlay() {
         unwatchOverlayDisplay()
+        closeCastTrackpadMode()
         hideBubble()
         mainHandler.removeCallbacks(keepOverlayRunnable)
         lastAppliedSpec = null
@@ -897,7 +997,9 @@ class DexOverlayService : AccessibilityService() {
             instance?.collapseToBubble()
         }
 
-        fun activeDisplay(): Int? = instance?.activeDisplayId?.takeIf { it >= 0 }
+        fun activeDisplay(): Int? =
+            instance?.activeDisplayId?.takeIf { it >= 0 }
+                ?: InnerDeskSession.activeDisplayId.takeIf { it >= 0 }
 
         fun enterTrackpadMode(): Boolean = instance?.openTrackpadMode() == true
 
@@ -906,6 +1008,12 @@ class DexOverlayService : AccessibilityService() {
         }
 
         fun isTrackpadMode(): Boolean = instance?.inTrackpadMode == true
+
+        fun showCastTrackpad(): Boolean = instance?.openCastTrackpadMode() == true
+
+        fun hideCastTrackpad(): Boolean = instance?.closeCastTrackpadMode() == true
+
+        fun isCastTrackpadMode(): Boolean = instance?.castTrackpadView != null
 
         /** Returns null when the overlay window is visible, otherwise the exact error. */
         fun show(displayId: Int, spec: String): String? {

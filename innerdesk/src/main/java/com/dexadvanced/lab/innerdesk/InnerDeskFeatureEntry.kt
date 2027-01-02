@@ -96,6 +96,8 @@ class InnerDeskFeatureEntry : ModularFeature {
             "innerdesk.overlay=${com.dexadvanced.innerdesk.DexOverlayService.hasOverlay()}",
             "innerdesk.bubble=${com.dexadvanced.innerdesk.DexOverlayService.hasBubble()}",
             "innerdesk.minimized=${state.minimized}",
+            "innerdesk.castViewer=${com.dexadvanced.innerdesk.DexCastViewerActivity.isRunning()}",
+            "innerdesk.castTrackpad=${com.dexadvanced.innerdesk.DexOverlayService.isCastTrackpadMode()}",
         )
     }
 }

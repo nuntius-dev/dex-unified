@@ -44,5 +44,14 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="User-started virtual desktop session controls" />
         </service>
+
+        <activity
+            android:name="com.dexadvanced.innerdesk.DexCastViewerActivity"
+            android:configChanges="screenSize|smallestScreenSize|orientation|screenLayout|density|keyboard|keyboardHidden"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:resizeableActivity="true"
+            android:screenOrientation="sensorLandscape"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
     </application>
 </manifest>
