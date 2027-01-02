@@ -9,6 +9,8 @@ package com.dexadvanced.innerdesk
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.database.ContentObserver
 import android.graphics.Color
@@ -23,9 +25,11 @@ import android.util.Log
 import android.util.TypedValue
 import android.view.Display
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.widget.FrameLayout
@@ -48,6 +52,12 @@ class DexOverlayService : AccessibilityService() {
     private var loadingLabel: TextView? = null
     private var touchpadView: TouchpadView? = null
     private var trackpadBar: View? = null
+    private var bubbleView: TextView? = null
+    private var bubbleParams: WindowManager.LayoutParams? = null
+    private var bubbleMenuView: LinearLayout? = null
+    private var bubbleX = 0
+    private var bubbleY = 0
+    private var bubbleMenuOpen = false
     private var scope: CoroutineScope? = null
     private var activeDisplayId = -1
     private var lastAppliedSpec: String? = null
@@ -56,6 +66,19 @@ class DexOverlayService : AccessibilityService() {
     private var inTrackpadMode = false
     private var watchingOverlay = false
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val homePackages: Set<String> by lazy {
+        buildSet {
+            add("com.sec.android.app.launcher")
+            add("com.google.android.apps.nexuslauncher")
+            try {
+                val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                packageManager.resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY)
+                    ?.activityInfo?.packageName?.let(::add)
+                packageManager.queryIntentActivities(home, PackageManager.MATCH_DEFAULT_ONLY)
+                    .forEach { add(it.activityInfo.packageName) }
+            } catch (_: Exception) {}
+        }
+    }
 
     private val keepOverlayRunnable = object : Runnable {
         override fun run() {
@@ -67,7 +90,7 @@ class DexOverlayService : AccessibilityService() {
 
     private val overlaySettingObserver = object : ContentObserver(mainHandler) {
         override fun onChange(selfChange: Boolean) {
-            if (InnerDeskSession.dexRunning && overlayView != null && !applyingSpec) {
+            if (InnerDeskSession.dexRunning && lastAppliedSpec != null && !applyingSpec) {
                 restoreOverlayIfStolen()
             }
         }
@@ -86,7 +109,10 @@ class DexOverlayService : AccessibilityService() {
         }
         override fun onDisplayChanged(displayId: Int) {
             if (displayId == Display.DEFAULT_DISPLAY) {
-                mainHandler.post { relayoutOverlay() }
+                mainHandler.post {
+                    relayoutOverlay()
+                    relayoutBubble()
+                }
             }
         }
     }
@@ -110,28 +136,29 @@ class DexOverlayService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        if (event == null || !InnerDeskSession.dexRunning || overlayView == null) return
+        if (event == null || !InnerDeskSession.dexRunning) return
         if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
+        val displayId = event.displayId
+        val onPhoneDisplay = displayId == Display.DEFAULT_DISPLAY || displayId == Display.INVALID_DISPLAY
+        if (!onPhoneDisplay) return
         val cls = event.className?.toString().orEmpty()
         val pkg = event.packageName?.toString().orEmpty()
-        val recents = cls.contains("RecentsActivity", ignoreCase = true) ||
-            cls.contains("RecentsView", ignoreCase = true) ||
-            (pkg == "com.sec.android.app.launcher" && cls.contains("Recents", ignoreCase = true))
-        if (recents) {
-            hideOverlay()
-            return
-        }
         val flexPanel = cls.contains("FlexPanelActivity", ignoreCase = true)
         val touchpad = cls.contains("TouchpadActivity", ignoreCase = true) ||
             cls.contains("dextouchpad", ignoreCase = true)
         if (flexPanel || touchpad) {
-            scope?.launch(Dispatchers.IO) {
-                try { InnerDeskSupport.clearSession() } catch (_: Exception) {}
-            }
-            scope?.launch {
-                delay(300)
-                lastAppliedSpec?.let { applyOverlaySpec(it) }
-            }
+            // Samsung's control panel may rewrite overlay_display_devices while it
+            // opens. Collapse to the bubble but never clear the virtual display.
+            collapseToBubble()
+            restoreOverlaySpecSoon()
+            return
+        }
+        if (overlayView == null) return
+        val recents = cls.contains("RecentsActivity", ignoreCase = true) ||
+            cls.contains("RecentsView", ignoreCase = true) ||
+            (pkg == "com.sec.android.app.launcher" && cls.contains("Recents", ignoreCase = true))
+        if (recents || pkg in homePackages) {
+            collapseToBubble()
         }
     }
 
@@ -139,7 +166,10 @@ class DexOverlayService : AccessibilityService() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        mainHandler.post { relayoutOverlay() }
+        mainHandler.post {
+            relayoutOverlay()
+            relayoutBubble()
+        }
     }
 
     override fun onDestroy() {
@@ -152,6 +182,8 @@ class DexOverlayService : AccessibilityService() {
     }
 
     fun showFullscreenMirror(displayId: Int, spec: String) {
+        hideBubble()
+        InnerDeskSession.setMinimized(false)
         if (overlayView != null) {
             attachDisplay(displayId, spec)
             return
@@ -160,7 +192,7 @@ class DexOverlayService : AccessibilityService() {
         lastAppliedSpec = spec
         menuOpen = false
         inTrackpadMode = false
-        scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
+        ensureScope()
 
         val screen = OverlayCanvas.screen(this)
         val wm = getSystemService(WINDOW_SERVICE) as WindowManager
@@ -287,6 +319,7 @@ class DexOverlayService : AccessibilityService() {
         }
         setPadding(dp(6), dp(6), dp(6), dp(6))
         addView(trackpadBarButton(getString(R.string.innerdesk_resume_overlay)) { resumeOverlay() })
+        addView(trackpadBarButton(getString(R.string.innerdesk_overlay_minimize)) { collapseToBubble() })
         addView(trackpadBarButton(getString(R.string.innerdesk_overlay_close)) {
             InnerDeskSession.stop(this@DexOverlayService)
         })
@@ -334,6 +367,10 @@ class DexOverlayService : AccessibilityService() {
         }
         setPadding(dp(10), dp(10), dp(10), dp(10))
         addView(menuButton(getString(R.string.innerdesk_overlay_trackpad)) { openTrackpad() })
+        addView(menuButton(getString(R.string.innerdesk_overlay_minimize)) {
+            hideMenu()
+            collapseToBubble()
+        })
         addView(menuButton(getString(R.string.innerdesk_overlay_close)) {
             hideMenu()
             InnerDeskSession.stop(this@DexOverlayService)
@@ -370,6 +407,257 @@ class DexOverlayService : AccessibilityService() {
         arrowView?.text = "‹"
     }
 
+    private fun ensureScope(): CoroutineScope =
+        scope ?: CoroutineScope(Dispatchers.Main + SupervisorJob()).also { scope = it }
+
+    private fun expandSession(displayId: Int, spec: String): Boolean = try {
+        showFullscreenMirror(displayId, spec)
+        if (overlayView == null) {
+            restoreBubbleAfterExpandFailure()
+            false
+        } else {
+            true
+        }
+    } catch (e: Exception) {
+        Log.e(TAG, "Could not expand desktop overlay", e)
+        restoreBubbleAfterExpandFailure()
+        false
+    }
+
+    private fun restoreBubbleAfterExpandFailure() {
+        if (!InnerDeskSession.dexRunning) return
+        watchOverlayDisplay()
+        showBubble()
+        InnerDeskSession.setMinimized(true)
+    }
+
+    /** Tears down only the full-screen window, keeping the virtual display and session alive. */
+    fun collapseToBubble() {
+        if (!InnerDeskSession.dexRunning) return
+        detachOverlayView()
+        watchOverlayDisplay()
+        showBubble()
+        InnerDeskSession.setMinimized(true)
+    }
+
+    private fun showBubble() {
+        if (!InnerDeskSession.dexRunning || bubbleView != null) return
+        val screen = OverlayCanvas.screen(this)
+        val size = dp(BUBBLE_SIZE_DP)
+        val margin = dp(BUBBLE_MARGIN_DP)
+        bubbleX = (screen.width - size - margin).coerceAtLeast(margin)
+        bubbleY = (screen.height * 0.36f).toInt()
+            .coerceIn(margin, (screen.height - size - margin).coerceAtLeast(margin))
+        val bubble = TextView(this).apply {
+            text = "ID"
+            contentDescription = getString(R.string.innerdesk_bubble_desc)
+            setTextColor(Color.WHITE)
+            textSize = 12f
+            gravity = Gravity.CENTER
+            typeface = Typeface.DEFAULT_BOLD
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.argb(215, 28, 28, 32))
+                setStroke(dp(1), Color.argb(150, 255, 255, 255))
+            }
+            elevation = dp(4).toFloat()
+            setOnClickListener { toggleBubbleMenu() }
+        }
+        attachBubbleDrag(bubble)
+        val params = WindowManager.LayoutParams(
+            size,
+            size,
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            x = bubbleX
+            y = bubbleY
+        }
+        try {
+            (getSystemService(WINDOW_SERVICE) as WindowManager).addView(bubble, params)
+            bubbleView = bubble
+            bubbleParams = params
+            Log.d(TAG, "Bubble shown")
+        } catch (e: Exception) {
+            Log.w(TAG, "Bubble show failed", e)
+        }
+    }
+
+    private fun attachBubbleDrag(view: View) {
+        val touchSlop = ViewConfiguration.get(this).scaledTouchSlop
+        var downRawX = 0f
+        var downRawY = 0f
+        var startX = 0
+        var startY = 0
+        var dragging = false
+        view.setOnTouchListener { v, ev ->
+            when (ev.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downRawX = ev.rawX
+                    downRawY = ev.rawY
+                    startX = bubbleParams?.x ?: bubbleX
+                    startY = bubbleParams?.y ?: bubbleY
+                    dragging = false
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = ev.rawX - downRawX
+                    val dy = ev.rawY - downRawY
+                    if (!dragging && dx * dx + dy * dy > touchSlop * touchSlop) {
+                        dragging = true
+                        hideBubbleMenu()
+                    }
+                    if (dragging) moveBubble(startX + dx.toInt(), startY + dy.toInt())
+                    true
+                }
+                MotionEvent.ACTION_UP -> {
+                    if (!dragging) v.performClick()
+                    true
+                }
+                MotionEvent.ACTION_CANCEL -> true
+                else -> false
+            }
+        }
+    }
+
+    private fun moveBubble(rawX: Int, rawY: Int) {
+        val bubble = bubbleView ?: return
+        val params = bubbleParams ?: return
+        val screen = OverlayCanvas.screen(this)
+        val size = params.width
+        val margin = dp(BUBBLE_MARGIN_DP)
+        bubbleX = rawX.coerceIn(margin, (screen.width - size - margin).coerceAtLeast(margin))
+        bubbleY = rawY.coerceIn(margin, (screen.height - size - margin).coerceAtLeast(margin))
+        params.x = bubbleX
+        params.y = bubbleY
+        try {
+            (getSystemService(WINDOW_SERVICE) as WindowManager).updateViewLayout(bubble, params)
+        } catch (_: Exception) {}
+    }
+
+    private fun relayoutBubble() {
+        if (bubbleView == null) return
+        hideBubbleMenu()
+        moveBubble(bubbleX, bubbleY)
+    }
+
+    private fun toggleBubbleMenu() {
+        if (bubbleView == null) return
+        if (bubbleMenuOpen) hideBubbleMenu() else showBubbleMenu()
+    }
+
+    private fun showBubbleMenu() {
+        if (bubbleView == null || bubbleMenuView != null) return
+        val menu = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable().apply {
+                cornerRadius = dp(16).toFloat()
+                setColor(Color.argb(235, 20, 20, 22))
+            }
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+            elevation = dp(6).toFloat()
+        }
+        menu.addView(bubbleMenuButton(getString(R.string.innerdesk_bubble_expand)) {
+            hideBubbleMenu()
+            resumeOverlay()
+        })
+        menu.addView(bubbleMenuButton(getString(R.string.innerdesk_bubble_trackpad)) {
+            hideBubbleMenu()
+            openTrackpadMode()
+        })
+        menu.addView(bubbleMenuButton(getString(R.string.innerdesk_bubble_close)) {
+            hideBubbleMenu()
+            InnerDeskSession.stop(this@DexOverlayService)
+        })
+        val screen = OverlayCanvas.screen(this)
+        val margin = dp(BUBBLE_MARGIN_DP)
+        val gap = dp(BUBBLE_GAP_DP)
+        menu.measure(
+            View.MeasureSpec.makeMeasureSpec(dp(BUBBLE_MENU_WIDTH_DP), View.MeasureSpec.AT_MOST),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+        )
+        val menuW = menu.measuredWidth.coerceAtLeast(dp(120))
+        val menuH = menu.measuredHeight
+        val size = bubbleParams?.width ?: dp(BUBBLE_SIZE_DP)
+        val leftRoom = bubbleX - gap - menuW
+        val x = if (leftRoom >= margin) {
+            leftRoom
+        } else {
+            (bubbleX + size + gap)
+                .coerceAtMost((screen.width - menuW - margin).coerceAtLeast(margin))
+                .coerceAtLeast(margin)
+        }
+        val y = (bubbleY + size / 2 - menuH / 2).coerceIn(
+            margin,
+            (screen.height - menuH - margin).coerceAtLeast(margin),
+        )
+        val params = WindowManager.LayoutParams(
+            menuW,
+            menuH,
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            this.x = x
+            this.y = y
+        }
+        try {
+            (getSystemService(WINDOW_SERVICE) as WindowManager).addView(menu, params)
+            bubbleMenuView = menu
+            bubbleMenuOpen = true
+        } catch (e: Exception) {
+            Log.w(TAG, "Bubble menu show failed", e)
+        }
+    }
+
+    private fun bubbleMenuButton(label: String, onClick: () -> Unit): TextView = TextView(this).apply {
+        text = label
+        setTextColor(Color.WHITE)
+        textSize = 14f
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding(dp(12), dp(10), dp(12), dp(10))
+        background = GradientDrawable().apply {
+            cornerRadius = dp(10).toFloat()
+            setColor(Color.argb(40, 255, 255, 255))
+        }
+        isClickable = true
+        layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+        ).apply { bottomMargin = dp(4) }
+        setOnClickListener { onClick() }
+    }
+
+    private fun hideBubbleMenu() {
+        bubbleMenuOpen = false
+        val menu = bubbleMenuView
+        bubbleMenuView = null
+        if (menu != null) {
+            try {
+                (getSystemService(WINDOW_SERVICE) as WindowManager).removeView(menu)
+            } catch (_: Exception) {}
+        }
+    }
+
+    private fun hideBubble() {
+        hideBubbleMenu()
+        val bubble = bubbleView
+        bubbleView = null
+        bubbleParams = null
+        if (bubble != null) {
+            try {
+                (getSystemService(WINDOW_SERVICE) as WindowManager).removeView(bubble)
+            } catch (_: Exception) {}
+        }
+    }
+
     /** Switches the existing full-screen overlay to a giant touchpad. */
     private fun openTrackpad() {
         hideMenu()
@@ -380,7 +668,7 @@ class DexOverlayService : AccessibilityService() {
         if (overlayView == null) {
             val id = activeDisplayId.takeIf { it >= 0 } ?: return
             val spec = lastAppliedSpec ?: OverlayCanvas.plan(this).spec
-            showFullscreenMirror(id, spec)
+            if (!expandSession(id, spec)) return
         }
         inTrackpadMode = false
         touchpadView?.visibility = View.GONE
@@ -403,7 +691,7 @@ class DexOverlayService : AccessibilityService() {
                 )
                 ?: return false
             val spec = lastAppliedSpec ?: OverlayCanvas.plan(this).spec
-            showFullscreenMirror(id, spec)
+            if (!expandSession(id, spec)) return false
         }
         if (overlayView == null) return false
         hideMenu()
@@ -498,12 +786,23 @@ class DexOverlayService : AccessibilityService() {
         } catch (_: Exception) {
             null
         }
-        if (current == want) return
+        val display = activeDisplayId.takeIf { it >= 0 }?.let { id ->
+            try { getSystemService(DisplayManager::class.java).getDisplay(id) } catch (_: Exception) { null }
+        }
+        if (current == want && display != null) return
         applyOverlaySpec(want)
     }
 
+    private fun restoreOverlaySpecSoon() {
+        if (!InnerDeskSession.dexRunning) return
+        ensureScope().launch {
+            delay(300)
+            restoreOverlayIfStolen()
+        }
+    }
+
     private fun applyOverlaySpec(spec: String) {
-        val jobScope = scope ?: CoroutineScope(Dispatchers.Main + SupervisorJob()).also { scope = it }
+        val jobScope = ensureScope()
         if (applyingSpec) return
         applyingSpec = true
         lastAppliedSpec = spec
@@ -523,9 +822,10 @@ class DexOverlayService : AccessibilityService() {
                     if (id != null) return@repeat
                     delay(150)
                 }
+                if (!InnerDeskSession.dexRunning) return@launch
                 id?.let {
                     attachDisplay(it, spec)
-                    relayoutOverlay()
+                    if (overlayView != null) relayoutOverlay()
                 }
             } catch (_: Exception) {
                 // Keep the current overlay; the next watchdog pass retries.
@@ -535,20 +835,17 @@ class DexOverlayService : AccessibilityService() {
         }
     }
 
-    fun hideOverlay() {
-        unwatchOverlayDisplay()
+    private fun detachOverlayView() {
         hideMenu()
-        mainHandler.removeCallbacks(keepOverlayRunnable)
-        lastAppliedSpec = null
-        applyingSpec = false
         inTrackpadMode = false
         InnerDeskSession.setTrackpadMode(false)
-        scope?.cancel()
-        scope = null
-        OverlayMirror.stop()
-        try {
-            overlayView?.let { (getSystemService(WINDOW_SERVICE) as WindowManager).removeView(it) }
-        } catch (_: Exception) {}
+        val view = overlayView
+        if (view != null) {
+            OverlayMirror.stop()
+            try {
+                (getSystemService(WINDOW_SERVICE) as WindowManager).removeView(view)
+            } catch (_: Exception) {}
+        }
         overlayView = null
         overlayParams = null
         surfaceView = null
@@ -557,6 +854,18 @@ class DexOverlayService : AccessibilityService() {
         loadingLabel = null
         touchpadView = null
         trackpadBar = null
+    }
+
+    fun hideOverlay() {
+        unwatchOverlayDisplay()
+        hideBubble()
+        mainHandler.removeCallbacks(keepOverlayRunnable)
+        lastAppliedSpec = null
+        applyingSpec = false
+        activeDisplayId = -1
+        scope?.cancel()
+        scope = null
+        detachOverlayView()
     }
 
     private fun fullCleanup() {
@@ -569,6 +878,10 @@ class DexOverlayService : AccessibilityService() {
 
     companion object {
         private const val TAG = "InnerDeskOverlay"
+        private const val BUBBLE_SIZE_DP = 48
+        private const val BUBBLE_MENU_WIDTH_DP = 168
+        private const val BUBBLE_MARGIN_DP = 8
+        private const val BUBBLE_GAP_DP = 8
 
         @Volatile
         var instance: DexOverlayService? = null
@@ -577,6 +890,12 @@ class DexOverlayService : AccessibilityService() {
         fun isRunning(): Boolean = instance != null
 
         fun hasOverlay(): Boolean = instance?.overlayView != null
+
+        fun hasBubble(): Boolean = instance?.bubbleView != null
+
+        fun minimizeToBubble() {
+            instance?.collapseToBubble()
+        }
 
         fun activeDisplay(): Int? = instance?.activeDisplayId?.takeIf { it >= 0 }
 

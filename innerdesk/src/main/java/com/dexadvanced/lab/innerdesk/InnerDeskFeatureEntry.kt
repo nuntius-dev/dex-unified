@@ -39,6 +39,14 @@ class InnerDeskFeatureEntry : ModularFeature {
         panel = InnerDeskPanel(host)
     }
 
+    override fun onHostStop(host: HostContext) {
+        // Keep the virtual display and foreground service alive; the overlay
+        // collapses into its floating bubble so other apps stay usable.
+        if (!host.activity.isChangingConfigurations) {
+            InnerDeskSession.onHostBackgrounded()
+        }
+    }
+
     override fun onHostDestroy() {
         panel = null
     }
@@ -86,6 +94,8 @@ class InnerDeskFeatureEntry : ModularFeature {
             "innerdesk.display=${state.displayId}",
             "innerdesk.accessibility=${InnerDeskSession.isAccessibilityEnabled(context)}",
             "innerdesk.overlay=${com.dexadvanced.innerdesk.DexOverlayService.hasOverlay()}",
+            "innerdesk.bubble=${com.dexadvanced.innerdesk.DexOverlayService.hasBubble()}",
+            "innerdesk.minimized=${state.minimized}",
         )
     }
 }

@@ -35,6 +35,7 @@ data class InnerDeskState(
     val height: Int = 0,
     val dpi: Int = 0,
     val trackpad: Boolean = false,
+    val minimized: Boolean = false,
 )
 
 /** Owns the MVP desktop session and the state shown by the module panel. */
@@ -45,6 +46,7 @@ object InnerDeskSession {
     private val main = Handler(Looper.getMainLooper())
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var work: Job? = null
+    @Volatile private var hostBackgrounded = false
 
     private val _state = MutableStateFlow(InnerDeskState())
     val state: StateFlow<InnerDeskState> = _state.asStateFlow()
@@ -92,6 +94,7 @@ object InnerDeskSession {
         }
         val app = context.applicationContext
         val plan = OverlayCanvas.plan(app)
+        hostBackgrounded = false
         work?.cancel()
         work = scope.launch {
             _state.value = InnerDeskState(busy = true, message = "Starting desktop…")
@@ -130,13 +133,18 @@ object InnerDeskSession {
                 dexRunning = true
                 DexInput.resetPointer()
                 HudService.showSession(app)
+                val startMinimized = hostBackgrounded
                 _state.value = InnerDeskState(
                     running = true,
                     displayId = id,
                     width = plan.width,
                     height = plan.height,
                     dpi = plan.dpi,
+                    minimized = startMinimized,
                 )
+                if (startMinimized) {
+                    main.post { DexOverlayService.minimizeToBubble() }
+                }
             } catch (e: Exception) {
                 stopInternal(app, clearSettings = true)
                 _state.value = InnerDeskState(
@@ -147,7 +155,18 @@ object InnerDeskSession {
     }
 
     fun stop(context: Context) {
+        hostBackgrounded = false
         stopInternal(context.applicationContext, clearSettings = true)
+    }
+
+    /** Called when the host Activity leaves the foreground; the session stays alive in its bubble. */
+    fun onHostBackgrounded() {
+        if (dexRunning) {
+            hostBackgrounded = true
+            main.post { DexOverlayService.minimizeToBubble() }
+        } else if (_state.value.busy) {
+            hostBackgrounded = true
+        }
     }
 
     /** Releases resources before Base APK replacement (ModularFeature contract). */
@@ -160,6 +179,7 @@ object InnerDeskSession {
 
     private fun stopInternal(context: Context, clearSettings: Boolean) {
         dexRunning = false
+        hostBackgrounded = false
         activeDisplayId = -1
         main.post { DexOverlayService.hide() }
         HudService.stopQuiet(context)
@@ -175,6 +195,12 @@ object InnerDeskSession {
         val current = _state.value
         if (!current.running || current.trackpad == active) return
         _state.value = current.copy(trackpad = active)
+    }
+
+    fun setMinimized(minimized: Boolean) {
+        val current = _state.value
+        if (!current.running || current.minimized == minimized) return
+        _state.value = current.copy(minimized = minimized)
     }
 
     fun handleMirrorDisconnected() {

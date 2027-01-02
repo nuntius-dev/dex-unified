@@ -27,7 +27,14 @@
     <string name="innerdesk_overlay_trackpad">Trackpad</string>
     <string name="innerdesk_overlay_close">Cerrar escritorio</string>
     <string name="innerdesk_overlay_settings">Ajustes del escritorio</string>
-    <string name="innerdesk_notif_title">Sesión de escritorio InnerDesk</string>
-    <string name="innerdesk_notif_body">El escritorio virtual está en ejecución · toca para volver a DeX Unified</string>
+    <string name="innerdesk_overlay_minimize">Minimizar</string>
+    <string name="innerdesk_bubble_desc">Controles de la sesión InnerDesk</string>
+    <string name="innerdesk_bubble_expand">Escritorio</string>
+    <string name="innerdesk_bubble_trackpad">Trackpad</string>
+    <string name="innerdesk_bubble_close">Cerrar escritorio</string>
+    <string name="innerdesk_minimized_hint">Escritorio minimizado en la burbuja flotante. El display virtual sigue activo para Ajustes de pantallas de One UI.</string>
+    <string name="innerdesk_notif_title">Escritorio DeX en ejecución</string>
+    <string name="innerdesk_notif_body">El display virtual sigue activo en segundo plano · toca para abrir DeX Unified</string>
+    <string name="innerdesk_notif_stop">Detener</string>
     <string name="innerdesk_service_name">Escritorio InnerDesk</string>
 </resources>

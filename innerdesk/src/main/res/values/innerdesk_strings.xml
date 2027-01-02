@@ -27,7 +27,14 @@
     <string name="innerdesk_overlay_trackpad">Trackpad</string>
     <string name="innerdesk_overlay_close">Close desktop</string>
     <string name="innerdesk_overlay_settings">Desktop settings</string>
-    <string name="innerdesk_notif_title">InnerDesk desktop session</string>
-    <string name="innerdesk_notif_body">Virtual desktop is running · tap to return to DeX Unified</string>
+    <string name="innerdesk_overlay_minimize">Minimize</string>
+    <string name="innerdesk_bubble_desc">InnerDesk session controls</string>
+    <string name="innerdesk_bubble_expand">Desktop</string>
+    <string name="innerdesk_bubble_trackpad">Trackpad</string>
+    <string name="innerdesk_bubble_close">Close desktop</string>
+    <string name="innerdesk_minimized_hint">Desktop minimized to the floating bubble. The virtual display stays active for One UI display settings.</string>
+    <string name="innerdesk_notif_title">DeX desktop running</string>
+    <string name="innerdesk_notif_body">Virtual display stays active in the background · tap to open DeX Unified</string>
+    <string name="innerdesk_notif_stop">Stop</string>
     <string name="innerdesk_service_name">InnerDesk desktop</string>
 </resources>

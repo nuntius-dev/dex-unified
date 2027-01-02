@@ -1,7 +1,9 @@
 /*
  * Copyright (C) 2026 Alexandru and the InnerDesk contributors.
- * Adapted for DeX Unified: minimal foreground service for the session
- * notification and its Stop action. No edge/bubble overlay or log sharing.
+ * Adapted for DeX Unified: foreground service keeping the virtual desktop
+ * alive while the host Activity is in the background, with a persistent
+ * notification and its explicit Stop action. The floating control bubble is
+ * drawn by the accessibility overlay service. No log sharing.
  * Licensed under AGPL-3.0-or-later; see innerdesk/LICENSE-AGPL-3.0.
  */
 package com.dexadvanced.innerdesk
@@ -31,9 +33,15 @@ class HudService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_CLOSE) {
             closeSession()
-        } else {
-            startForeground(NOTIF_ID, notification())
+            return START_NOT_STICKY
         }
+        if (intent == null && !InnerDeskSession.dexRunning) {
+            // A sticky restart cannot resume a lost in-memory session safely.
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        startForeground(NOTIF_ID, notification())
         return START_STICKY
     }
 
@@ -107,7 +115,7 @@ class HudService : Service() {
             .setContentTitle(getString(R.string.innerdesk_notif_title))
             .setContentText(getString(R.string.innerdesk_notif_body))
             .setContentIntent(open)
-            .addAction(android.R.drawable.ic_menu_close_clear_cancel, getString(R.string.innerdesk_stop), stop)
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel, getString(R.string.innerdesk_notif_stop), stop)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)

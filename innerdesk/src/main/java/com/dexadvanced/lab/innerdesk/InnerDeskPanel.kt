@@ -247,7 +247,13 @@ class InnerDeskPanel(private val host: HostContext) {
                 else -> stringResource(R.string.innerdesk_status_idle)
             }
             Text(status, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
-            if (state.running && overlayVisible && !trackpadOpen) {
+            if (state.running && state.minimized) {
+                Text(
+                    stringResource(R.string.innerdesk_minimized_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else if (state.running && overlayVisible && !trackpadOpen) {
                 Text(
                     stringResource(R.string.innerdesk_overlay_hint),
                     style = MaterialTheme.typography.bodySmall,
