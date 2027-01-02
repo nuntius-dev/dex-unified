@@ -44,6 +44,7 @@ object InnerDeskLog {
                         try {
                             log("crash", "Uncaught exception in ${thread.name}: ${throwable.javaClass.name}: ${throwable.message}")
                             log("crash", stackTrace(throwable))
+                            teardownOverlayBestEffort()
                         } catch (_: Exception) {}
                         if (previous != null) {
                             previous.uncaughtException(thread, throwable)
@@ -100,6 +101,30 @@ object InnerDeskLog {
             val clean = if (firstNewline >= 0) text.substring(firstNewline + 1) else text
             target.writeText(clean)
         } catch (_: Exception) {}
+    }
+
+    /** Best-effort cleanup so a fatal crash does not leave a virtual display or flags behind. */
+    private fun teardownOverlayBestEffort() {
+        val worker = Thread({
+            try {
+                val service = OverlayMirror.getService() ?: return@Thread
+                for (key in listOf(
+                    "force_desktop_mode_on_external_displays",
+                    "force_allow_on_external",
+                    "desktop_mode_enabled",
+                    "enable_freeform_support",
+                    "enable_non_resizable_multi_window",
+                )) {
+                    try { service.putSetting("global", key, "0") } catch (_: Throwable) {}
+                }
+                try { service.putSetting("global", "overlay_display_devices", "none") } catch (_: Throwable) {}
+                try { service.deleteSetting("global", "overlay_display_devices") } catch (_: Throwable) {}
+            } catch (_: Throwable) {
+            }
+        }, "innerdesk-crash-cleanup")
+        worker.isDaemon = true
+        worker.start()
+        try { worker.join(800) } catch (_: InterruptedException) {}
     }
 
     private fun stackTrace(throwable: Throwable): String {
