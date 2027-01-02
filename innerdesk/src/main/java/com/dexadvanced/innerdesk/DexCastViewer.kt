@@ -84,7 +84,13 @@ object DexCastViewer {
             activity.runOnUiThread { open(activity) }
             return true
         }
-        return openOnMain(activity)
+        return try {
+            openOnMain(activity)
+        } catch (t: Throwable) {
+            InnerDeskLog.log("cast", "open failed: ${t.javaClass.simpleName}: ${t.message}")
+            closeInternal()
+            false
+        }
     }
 
     private fun openOnMain(activity: ComponentActivity): Boolean {
@@ -114,7 +120,6 @@ object DexCastViewer {
 
         val frame = FrameLayout(activity).apply { setBackgroundColor(Color.BLACK) }
         val texture = TextureView(activity).apply {
-            setBackgroundColor(Color.BLACK)
             isOpaque = true
         }
         frame.addView(texture, FrameLayout.LayoutParams(w, h).apply {
@@ -255,7 +260,14 @@ object DexCastViewer {
         DexOverlayService.minimizeToBubble()
         val host = hostRef?.get()
         if (host != null && !host.isDestroyed) {
-            host.runOnUiThread { openOnMain(host) }
+            host.runOnUiThread {
+                try {
+                    openOnMain(host)
+                } catch (t: Throwable) {
+                    InnerDeskLog.log("cast", "launch open failed: ${t.javaClass.simpleName}: ${t.message}")
+                    closeInternal()
+                }
+            }
         }
         val intent = Intent(context, MainActivity::class.java).apply {
             putExtra(InnerDeskSession.OPEN_CAST, true)
