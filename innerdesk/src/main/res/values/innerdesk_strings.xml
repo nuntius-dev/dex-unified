@@ -32,6 +32,7 @@
     <string name="innerdesk_bubble_expand">Desktop</string>
     <string name="innerdesk_bubble_trackpad">Trackpad</string>
     <string name="innerdesk_bubble_cast">Cast to TV</string>
+    <string name="innerdesk_bubble_smartview">Smart View</string>
     <string name="innerdesk_bubble_close">Close desktop</string>
     <string name="innerdesk_minimized_hint">Desktop minimized to the floating bubble. The virtual display stays active for One UI display settings.</string>
     <string name="innerdesk_notif_title">DeX desktop running</string>
@@ -39,8 +40,9 @@
     <string name="innerdesk_notif_stop">Stop</string>
     <string name="innerdesk_service_name">InnerDesk desktop</string>
     <string name="innerdesk_cast_start">View on TV</string>
+    <string name="innerdesk_smartview">Smart View</string>
     <string name="innerdesk_cast_connecting">Starting TV viewer…</string>
     <string name="innerdesk_cast_error">Could not start TV mirror: %1$s</string>
-    <string name="innerdesk_cast_hint">Smart View: connect the TV, open App Cast and choose DeX Unified. If it is not listed, enable Smart View Labs → Allow all apps to cast.</string>
+    <string name="innerdesk_cast_hint">Tap Smart View, pick the TV and choose Transmit app → DeX Unified. If it is not listed, enable Smart View Labs → Allow all apps to cast.</string>
     <string name="innerdesk_cast_trackpad_back">Back</string>
 </resources>

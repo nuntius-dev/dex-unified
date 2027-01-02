@@ -581,6 +581,10 @@ class DexOverlayService : AccessibilityService() {
             hideBubbleMenu()
             DexCastViewer.launch(this@DexOverlayService)
         })
+        menu.addView(bubbleMenuButton(getString(R.string.innerdesk_bubble_smartview)) {
+            hideBubbleMenu()
+            DexSmartView.open(this@DexOverlayService)
+        })
         menu.addView(bubbleMenuButton(getString(R.string.innerdesk_bubble_close)) {
             hideBubbleMenu()
             InnerDeskSession.stop(this@DexOverlayService)

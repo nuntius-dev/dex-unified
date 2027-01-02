@@ -1,8 +1,8 @@
 /*
  * Copyright (C) 2026 Alexandru and the InnerDesk contributors.
- * Adapted for DeX Unified: attaches the cast viewer SurfaceView directly to
- * the host Activity window so Smart View App Cast captures the virtual
- * desktop #33 instead of a separate task or the panel UI.
+ * Adapted for DeX Unified: renders the cast viewer with a TextureView inside
+ * the host Activity's own hardware buffer so Smart View App Cast captures the
+ * virtual desktop #33 instead of a shell-created SurfaceControl layer.
  * Licensed under AGPL-3.0-or-later; see innerdesk/LICENSE-AGPL-3.0.
  */
 package com.dexadvanced.innerdesk
@@ -11,13 +11,13 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.SurfaceTexture
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import android.view.Gravity
 import android.view.Surface
-import android.view.SurfaceHolder
-import android.view.SurfaceView
+import android.view.TextureView
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
@@ -38,7 +38,7 @@ object DexCastViewer {
     private var hostRef: WeakReference<ComponentActivity>? = null
     private var activityRef: WeakReference<ComponentActivity>? = null
     private var root: FrameLayout? = null
-    private var surfaceView: SurfaceView? = null
+    private var textureView: TextureView? = null
     private var statusView: TextView? = null
     private var backCallback: OnBackPressedCallback? = null
     private var displayId = -1
@@ -47,6 +47,7 @@ object DexCastViewer {
     private var desktopDpi = OverlayCanvas.DESKTOP_DPI
     private var surfaceKey: String? = null
     private var activeSurface: Surface? = null
+    private var displaySurface: Surface? = null
 
     private val sessionWatch = object : Runnable {
         override fun run() {
@@ -61,7 +62,7 @@ object DexCastViewer {
             if (current != null && current != displayId) {
                 displayId = current
                 surfaceKey = null
-                startMirror()
+                textureView?.post { displaySurface?.let { startMirror(it) } }
             }
             handler.postDelayed(this, 750)
         }
@@ -110,8 +111,11 @@ object DexCastViewer {
         configureWindow(activity)
 
         val frame = FrameLayout(activity).apply { setBackgroundColor(Color.BLACK) }
-        val surface = SurfaceView(activity).apply { setBackgroundColor(Color.BLACK) }
-        frame.addView(surface, FrameLayout.LayoutParams(w, h).apply {
+        val texture = TextureView(activity).apply {
+            setBackgroundColor(Color.BLACK)
+            isOpaque = true
+        }
+        frame.addView(texture, FrameLayout.LayoutParams(w, h).apply {
             gravity = Gravity.CENTER
         })
         val status = TextView(activity).apply {
@@ -129,29 +133,33 @@ object DexCastViewer {
         frame.addOnLayoutChangeListener { _, left, top, right, bottom, _, _, _, _ ->
             fitSurface((right - left).coerceAtLeast(1), (bottom - top).coerceAtLeast(1))
         }
-        surface.holder.addCallback(object : SurfaceHolder.Callback {
-            override fun surfaceCreated(holder: SurfaceHolder) = Unit
-
-            override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
-                if (width > 0 && height > 0) {
-                    fitSurface(frame.width.coerceAtLeast(1), frame.height.coerceAtLeast(1))
-                    startMirror(holder)
-                }
-            }
-
-            override fun surfaceDestroyed(holder: SurfaceHolder) {
+        texture.surfaceTextureListener = object : TextureView.SurfaceTextureListener {
+            override fun onSurfaceTextureAvailable(st: SurfaceTexture, width: Int, height: Int) {
+                st.setDefaultBufferSize(desktopW, desktopH)
+                val surface = Surface(st)
+                releaseDisplaySurface()
+                displaySurface = surface
                 surfaceKey = null
-                OverlayMirror.stopForSurface(holder.surface)
-                if (activeSurface === holder.surface) activeSurface = null
+                startMirror(surface)
             }
-        })
+
+            override fun onSurfaceTextureSizeChanged(st: SurfaceTexture, width: Int, height: Int) = Unit
+
+            override fun onSurfaceTextureDestroyed(st: SurfaceTexture): Boolean {
+                surfaceKey = null
+                releaseDisplaySurface()
+                return true
+            }
+
+            override fun onSurfaceTextureUpdated(st: SurfaceTexture) = Unit
+        }
         decor.addView(frame, ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.MATCH_PARENT,
         ))
         frame.bringToFront()
         root = frame
-        surfaceView = surface
+        textureView = texture
         statusView = status
         val callback = object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -179,15 +187,14 @@ object DexCastViewer {
         active = false
         handler.removeCallbacks(sessionWatch)
         val activity = activityRef?.get()
-        val surface = activeSurface ?: surfaceView?.holder?.surface?.takeIf { it.isValid }
-        if (surface != null) OverlayMirror.stopForSurface(surface)
-        activeSurface = null
+        releaseDisplaySurface()
         surfaceKey = null
         runCatching { backCallback?.remove() }
         backCallback = null
         val view = root
         root = null
-        surfaceView = null
+        textureView?.surfaceTextureListener = null
+        textureView = null
         statusView = null
         if (view != null) {
             (view.parent as? ViewGroup)?.removeView(view)
@@ -195,6 +202,16 @@ object DexCastViewer {
         activityRef = null
         restoreWindow(activity)
         Log.d(TAG, "Cast viewer detached")
+    }
+
+    private fun releaseDisplaySurface() {
+        val surface = displaySurface
+        displaySurface = null
+        if (surface != null) {
+            OverlayMirror.stopForSurface(surface)
+            if (activeSurface === surface) activeSurface = null
+            runCatching { surface.release() }
+        }
     }
 
     fun rebindMirror() {
@@ -212,7 +229,8 @@ object DexCastViewer {
             displayId = InnerDeskSupport.overlayDisplayId(activity, desktopW, desktopH, desktopDpi) ?: -1
         }
         surfaceKey = null
-        if (surfaceView?.holder?.surface?.isValid == true) startMirror()
+        val surface = displaySurface
+        if (surface != null && surface.isValid) startMirror(surface)
     }
 
     /** Called when the viewer needs to be shown from a panel or the floating bubble. */
@@ -265,34 +283,31 @@ object DexCastViewer {
     }
 
     private fun fitSurface(width: Int, height: Int) {
-        val sv = surfaceView ?: return
+        val tv = textureView ?: return
         val fit = OverlayFit.contain(desktopW, desktopH, width, height)
-        val lp = sv.layoutParams
+        val lp = tv.layoutParams
         if (lp is FrameLayout.LayoutParams && (lp.width != fit.width || lp.height != fit.height)) {
             lp.width = fit.width
             lp.height = fit.height
-            sv.layoutParams = lp
+            tv.layoutParams = lp
         }
     }
 
-    private fun startMirror() {
-        val holder = surfaceView?.holder ?: return
-        if (!holder.surface.isValid || displayId < 0) return
-        val key = "${System.identityHashCode(holder.surface)}:${surfaceView?.width}x${surfaceView?.height}:$displayId"
+    private fun startMirror(surface: Surface) {
+        if (!surface.isValid || displayId < 0) return
+        val key = "${System.identityHashCode(surface)}:$displayId:${desktopW}x$desktopH"
         if (key == surfaceKey) return
         surfaceKey = key
-        startMirror(holder)
-    }
-
-    private fun startMirror(holder: SurfaceHolder) {
-        if (!holder.surface.isValid || displayId < 0) return
-        val key = "${System.identityHashCode(holder.surface)}:${surfaceView?.width}x${surfaceView?.height}:$displayId"
-        if (key == surfaceKey) return
-        surfaceKey = key
-        activeSurface = holder.surface
+        activeSurface = surface
         val context = activityRef?.get()?.applicationContext ?: return
-        val sv = surfaceView ?: return
-        val result = OverlayMirror.start(context, displayId, sv, desktopDpi)
+        val result = OverlayMirror.startOnSurface(
+            context,
+            displayId,
+            surface,
+            desktopW,
+            desktopH,
+            desktopDpi,
+        )
         val ok = result.startsWith("OK") || result == "binding"
         statusView?.apply {
             if (ok) {
@@ -303,7 +318,11 @@ object DexCastViewer {
                 surfaceKey = null
             }
         }
-        if (!ok) Log.w(TAG, "Cast mirror start failed: $result")
+        if (ok) {
+            Log.d(TAG, "Cast mirror start: $result")
+        } else {
+            Log.w(TAG, "Cast mirror start failed: $result")
+        }
     }
 
     fun onConfigurationChanged() {

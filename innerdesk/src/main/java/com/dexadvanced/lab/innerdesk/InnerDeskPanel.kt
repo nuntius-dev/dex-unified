@@ -54,6 +54,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import com.dexadvanced.bridge.HostContext
 import com.dexadvanced.innerdesk.DexCastViewer
 import com.dexadvanced.innerdesk.DexOverlayService
+import com.dexadvanced.innerdesk.DexSmartView
 import com.dexadvanced.innerdesk.InnerDeskSession
 import com.dexadvanced.innerdesk.InnerDeskSupport
 import com.dexadvanced.innerdesk.R
@@ -336,6 +337,12 @@ class InnerDeskPanel(private val host: HostContext) {
                     },
                 ) {
                     Text(stringResource(R.string.innerdesk_cast_start))
+                }
+                OutlinedButton(
+                    enabled = state.running && !state.busy,
+                    onClick = { DexSmartView.open(context) },
+                ) {
+                    Text(stringResource(R.string.innerdesk_smartview))
                 }
             }
 

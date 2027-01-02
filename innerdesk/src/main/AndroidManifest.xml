@@ -20,6 +20,7 @@
     <queries>
         <package android:name="com.sec.android.app.desktoplauncher" />
         <package android:name="com.sec.android.desktopmode.uiservice" />
+        <package android:name="com.samsung.android.smartmirroring" />
     </queries>
 
     <application>

@@ -111,6 +111,36 @@ object OverlayMirror {
         return bound
     }
 
+    /** Starts mirroring directly into an app-owned Surface (e.g. TextureView), without SurfaceControl parenting. */
+    fun startOnSurface(
+        context: Context,
+        displayId: Int,
+        surface: Surface,
+        width: Int,
+        height: Int,
+        dpi: Int,
+    ): String {
+        val runGeneration = ++generation
+        activeSurface = null
+        try { getService()?.stopMirror() } catch (_: Exception) {}
+        pendingStart = null
+        if (!surface.isValid) return failStart(displayId, "surface not valid")
+        val targetWidth = width.takeIf { it > 0 } ?: OverlayCanvas.DESKTOP_WIDTH
+        val targetHeight = height.takeIf { it > 0 } ?: OverlayCanvas.DESKTOP_HEIGHT
+        val targetDpi = dpi.takeIf { it > 0 } ?: OverlayCanvas.DESKTOP_DPI
+        val existing = getService()
+        if (existing != null) {
+            return doStartMirror(existing, displayId, surface, null, targetWidth, targetHeight, targetDpi, runGeneration)
+        }
+        pendingStart = PendingMirror(displayId, surface, null, targetWidth, targetHeight, targetDpi, runGeneration)
+        val bound = bind(context)
+        if (bound != "binding" && !isMirrorOk(bound)) {
+            pendingStart = null
+            return failStart(displayId, bound)
+        }
+        return bound
+    }
+
     private fun bind(context: Context): String {
         if (ShizukuAccess.status() != ShizukuStatus.READY) return "shizuku not ready"
         val args = ShizukuAccess.service(
@@ -251,7 +281,7 @@ object OverlayMirror {
 
     /** Stops the mirror only if the given Surface still owns it. */
     fun stopForSurface(surface: Surface) {
-        if (activeSurface == surface) stop()
+        if (activeSurface == surface || pendingStart?.surface === surface) stop()
     }
 
     fun release(context: Context) {
